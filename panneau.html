@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>SHOBS</title>
+<style>body{margin:0;padding:16px;background:#1d1f26;color:#c9ccd6;font:14px/1.45 "Segoe UI",system-ui,sans-serif}b{color:#fff}</style>
+<b id="b">Starting the detector…</b><p id="p" hidden>It is not responding yet. Check that SHOBS.lua is listed in Tools &gt; Scripts and that your antivirus has not blocked SHOBS.exe.</p>
+<script>
+if(/^fr/.test(navigator.language)){document.documentElement.lang="fr";b.textContent="Démarrage du détecteur…";p.textContent="Il ne répond pas encore. Vérifie dans Outils > Scripts que « SHOBS.lua » est ajouté, et que l'antivirus n'a pas bloqué SHOBS.exe."}
+const u="http://127.0.0.1:4878/";let n=0;
+(function t(){const i=new Image();let d=0;const again=()=>{if(d)return;d=1;if(++n>8)p.hidden=false;setTimeout(t,700)};
+i.onload=()=>{d=1;location.replace(u)};i.onerror=again;setTimeout(again,3000);i.src=u+"ping.svg?"+Date.now()})();
+</script></html>

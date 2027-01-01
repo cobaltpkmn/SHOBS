@@ -1,0 +1,37 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHOBS - Consoles</title>
+<style>
+:root{--bg:#1d1f26;--card:#272a33;--field:#363a46;--line:#454a59;--fg:#f3f4f7;--mut:#a9adba;--go:#3ecf7c;--bad:#ff7a70;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:10px;background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button{background:var(--field);border:0;border-radius:5px;padding:7px 10px;cursor:pointer;min-height:34px}button:hover{background:#444958}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--go);color:#06210f;font-weight:600}button.main:hover{background:#5bdd92}button.link{background:none;color:var(--mut)}button.link:hover{color:var(--fg)}
+:focus-visible{outline:2px solid #8fb7ff;outline-offset:1px}
+input,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:6px 8px;min-height:36px}input[type=checkbox]{width:16px;min-height:16px;margin:0;accent-color:var(--go)}
+h2{font-size:14px;margin:0 0 8px}.mut{color:var(--mut)}.err{color:var(--bad)}.wide{width:100%}label{display:block;color:var(--mut);margin-bottom:3px}.f{margin-bottom:11px}.chk{display:flex;gap:8px;align-items:center;color:var(--fg)}
+.card{background:var(--card);border-radius:7px;padding:10px;margin-bottom:12px}.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.sl{display:flex;align-items:center;gap:8px;padding:3px 0}.sl .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sl input{width:72px}.ic{width:40px;height:30px;object-fit:contain;image-rendering:pixelated}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.pv{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 10px}.pv span{display:flex;align-items:center;gap:2px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;width:calc(100vw - 16px);max-width:680px;padding:12px}dialog::backdrop{background:#000a}dialog .grid{max-height:56vh}
+.con{background:var(--card);border-radius:7px;padding:10px;margin-bottom:8px}.cim{width:96px;height:64px;object-fit:contain;background:#000;border-radius:3px;flex:none}label.chk{margin-top:6px}
+</style></head><body><main id="a"></main><script src="/i18n.js"></script><script src="/commun.js"></script><script>
+let C=null,cErr="";
+async function loadC(){try{C=await api("/api/consoles");cErr=""}catch(e){cErr=e.message}const b=document.getElementById("cons");if(b)b.replaceChildren(...consBody())}
+const conSet=b=>api("/api/console",b).then(loadC,e=>{cErr=e.message;loadC()});
+const win=t=>{const m=t.match(/^\[(.*?)\]: ?(.*)$/);return m?m[2]+" ("+m[1].replace(/\.exe$/i,"")+")":t};
+function consBody(){
+  if(cErr)return[h("p",{className:"err"},cErr)];if(!C)return[h("p",{className:"mut"},"Chargement…")];
+  if(!C.sources.length)return[h("p",{className:"mut"},"Aucune source « Capture de fenêtre » dans OBS.")];
+  const dup=w=>w&&C.sources.filter(s=>s.window==w).length>1,todo=C.sources.some(s=>s.serial&&!s.locked);
+  return[h("p",{className:"mut",style:"margin:0 0 8px"},"Le numéro d'une console peut changer quand tu relances son logiciel de capture : SHOBS la redonne alors à sa source. Lance les captures dans l'ordre UP1, UP2… Si deux consoles sont inversées, choisis la bonne : elles s'échangent."),
+    h("label",{className:"chk",style:"margin-bottom:8px"},h("input",{type:"checkbox",checked:C.auto,onchange:e=>conSet({op:"auto",lock:e.target.checked})}),"Réattribuer automatiquement les consoles verrouillées"),
+    todo?h("button",{className:"main wide",style:"margin-bottom:8px",onclick:()=>conSet({op:"lockall"})},"Verrouiller toutes les consoles"):null,
+    ...C.sources.map((s,i)=>{const im=h("img",{alt:"",className:"cim"});api("/api/shot",{source:s.name}).then(r=>im.src="/shot/"+r.id,()=>im.hidden=true);
+      return h("div",{className:"con"},h("div",{style:"display:flex;gap:8px;align-items:center;margin-bottom:6px"},im,h("div",{style:"min-width:0"},h("b",{},raw(s.name)),
+          h("div",{className:!s.open||dup(s.window)?"err":"mut"},!s.window?"Aucune fenêtre":!s.open?"Console non trouvée : allume-la ou choisis-en une autre":dup(s.window)?"Même console qu'une autre source":s.locked?"Verrouillée":"Non verrouillée"))),
+        h("select",{"aria-label":"Fenêtre de "+s.name,onchange:e=>e.target.value&&conSet({op:"window",source:s.name,window:e.target.value})},
+          s.open?null:h("option",{value:"",selected:true},(s.title||"Choisir…")+(s.window?" (fermée)":"")),C.windows.map(w=>h("option",{value:w.value,selected:w.value==s.window},raw(win(w.label))))),
+        h("label",{className:"chk"},h("input",{type:"checkbox",checked:s.locked,onchange:e=>conSet({op:"lock",source:s.name,lock:e.target.checked})}),"Verrouiller cette console"))}),
+    h("button",{className:"wide",onclick:loadC},"Actualiser")].filter(Boolean)}
+document.getElementById("a").append(tabs("consoles"),h("div",{id:"cons"},consBody()));loadC();
+</script></body></html>

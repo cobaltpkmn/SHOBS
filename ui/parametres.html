@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHOBS - Settings</title>
+<style>
+:root{--bg:#1d1f26;--card:#272a33;--field:#363a46;--line:#454a59;--fg:#f3f4f7;--mut:#a9adba;--go:#3ecf7c;--bad:#ff7a70;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:10px;background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button{background:var(--field);border:0;border-radius:5px;padding:7px 10px;cursor:pointer;min-height:34px}button:hover{background:#444958}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--go);color:#06210f;font-weight:600}button.main:hover{background:#5bdd92}button.link{background:none;color:var(--mut)}button.link:hover{color:var(--fg)}
+:focus-visible{outline:2px solid #8fb7ff;outline-offset:1px}
+input,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:6px 8px;min-height:36px}input[type=checkbox]{width:16px;min-height:16px;margin:0;accent-color:var(--go)}
+h2{font-size:14px;margin:0 0 8px}.mut{color:var(--mut)}.err{color:var(--bad)}.wide{width:100%}label{display:block;color:var(--mut);margin-bottom:3px}.f{margin-bottom:11px}.chk{display:flex;gap:8px;align-items:center;color:var(--fg)}
+.card{background:var(--card);border-radius:7px;padding:10px;margin-bottom:12px}.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.sl{display:flex;align-items:center;gap:8px;padding:3px 0}.sl .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sl input{width:72px}.ic{width:40px;height:30px;object-fit:contain;image-rendering:pixelated}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.pv{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 10px}.pv span{display:flex;align-items:center;gap:2px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;width:calc(100vw - 16px);max-width:680px;padding:12px}dialog::backdrop{background:#000a}dialog .grid{max-height:56vh}
+.con{background:var(--card);border-radius:7px;padding:10px;margin-bottom:8px}.cim{width:96px;height:64px;object-fit:contain;background:#000;border-radius:3px;flex:none}label.chk{margin-top:6px}
+.ver{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+</style></head><body><main id="a"></main><script src="/i18n.js"></script><script src="/commun.js"></script><script>
+const A=document.getElementById("a"),F=(l,i,...k)=>h("div",{className:"f"},h("label",{htmlFor:i},l),...k);let M={version:""},st="",er="";
+const langue=b=>api("/api/langue",b).then(()=>location.reload(),e=>{er=e.message;draw()});
+function draw(){A.replaceChildren(tabs("parametres"),
+  h("section",{className:"card"},h("h2",{},"Langue"),
+    F("Langue de SHOBS","ui",h("select",{id:"ui",onchange:e=>langue({UI:e.target.value})},h("option",{value:"en",selected:UI=="en"},"English"),h("option",{value:"fr",selected:UI=="fr"},raw("Français")))),
+    F("Noms des Pokémon","pk",h("select",{id:"pk",onchange:e=>langue({Lang:e.target.value})},h("option",{value:"en",selected:LANG=="en"},"English"),h("option",{value:"",selected:LANG!="en"},raw("Français")))),
+    h("p",{className:"mut",style:"margin:0"},"Le nom des raccourcis change au prochain démarrage d'OBS."),er?h("p",{className:"err",role:"alert"},er):null),
+  h("section",{className:"card"},h("h2",{},"Mises à jour"),h("div",{className:"ver"},h("span",{className:"n"},"SHOBS "+M.version),
+    M.ready?h("span",{className:"mut"},`${M.ready} s'installera au prochain démarrage d'OBS.`):M.next?h("a",{href:"/",onclick:()=>{try{localStorage.removeItem("maj")}catch{}},style:"color:var(--go)"},`${M.next} est disponible`):h("button",{onclick:async e=>{e.target.disabled=true;st="";try{M=await api("/api/maj",{op:"check"});if(!M.next)st="C'est la dernière version."}catch(x){st=x.message}draw()}},"Rechercher une mise à jour")),st?h("p",{className:"mut",role:"status",style:"margin:8px 0 0"},st):null),
+  h("section",{className:"card"},h("h2",{},"Mes données"),h("p",{className:"mut",style:"margin:0 0 8px"},"Shasses, images, compteurs et sauvegardes."),h("button",{onclick:()=>api("/api/dossier",{}).catch(()=>{})},"Ouvrir le dossier")))}
+(async()=>{try{const s=await api("/api/state");LANG=s.lang||"";M=s.maj;draw()}catch{A.replaceChildren(h("p",{className:"err"},"Détecteur arrêté. Nouvel essai…"));setTimeout(()=>location.reload(),2000)}})();
+</script></body></html>

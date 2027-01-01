@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Overlay de shasse</title>
+<style>html,body{margin:0;background:transparent;overflow:hidden}#s{position:absolute;left:0;top:0;transform-origin:0 0}</style></head>
+<body><div id="s"></div><script src="/i18n.js"></script><script src="/commun.js"></script><script>
+const s=document.getElementById("s"),items=new Map;let sig="";
+async function tick(){
+  let o;try{o=await api("/api/overlay")}catch{return}
+  const k=JSON.stringify(o)+innerWidth;if(k==sig)return;sig=k;
+  s.style.width=o.w+"px";s.style.height=o.h+"px";s.style.transform=`scale(${innerWidth/o.w})`;
+  const seen=new Set;let z=0;
+  for(const x of o.hunts)for(const e of x.elements){const id=x.id+e.id;seen.add(id);
+    let i=items.get(id);if(!i){i=new Item;items.set(id,i);s.append(i.el)}
+    i.set(e,x);i.el.style.zIndex=z++}
+  for(const[id,i]of items)if(!seen.has(id)){i.el.remove();items.delete(id)}}
+(async()=>{for(;;){await tick();await new Promise(f=>setTimeout(f,150))}})();
+</script></body></html>

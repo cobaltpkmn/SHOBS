@@ -1,0 +1,33 @@
+{
+  "files": {
+    "LISEZMOI.txt": {
+      "sha256": "f41f4999b2d7f44ba0026a80f1376f60959ac5005b5752ff05eac3ce8c552557",
+      "size": 6292
+    },
+    "README.txt": {
+      "sha256": "d65db61a6dd0ab6d088fdaacdf3961138f0f6bb115eb6d6f3395b3fd35d1e703",
+      "size": 4550
+    },
+    "SHOBS.exe": {
+      "sha256": "0ffb82d0e92e6981640c29a9351a87c2cdd2ad3d7bdbc35de131376d7bf9e1e4",
+      "size": 10242048
+    },
+    "SHOBS.lua": {
+      "sha256": "ab3fffcd9f933d288b9b7ac60a3d3f50be790715c347626188e7cbbfd386246a",
+      "size": 8201
+    },
+    "panneau.html": {
+      "sha256": "92493e2c8d2e2d428e7dbbe3de75220a1b5cdb35cef7114428486ed4d8ab090c",
+      "size": 967
+    }
+  },
+  "notes": {
+    "en": [
+      "First public version"
+    ],
+    "fr": [
+      "Première version publique"
+    ]
+  },
+  "version": "27.01a"
+}

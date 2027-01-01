@@ -1,0 +1,146 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHOBS - Overlay</title>
+<style>
+:root{--bg:#1d1f26;--card:#272a33;--field:#363a46;--line:#454a59;--fg:#f3f4f7;--mut:#a9adba;--go:#3ecf7c;--bad:#ff7a70;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:10px;background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--field);border:0;border-radius:5px;padding:7px 10px;cursor:pointer;min-height:34px}button:hover{background:#444958}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--go);color:#06210f;font-weight:600}button.main:hover{background:#5bdd92}button.link{background:none;color:var(--mut)}button.link:hover{color:var(--fg)}
+:focus-visible{outline:2px solid #8fb7ff;outline-offset:1px}
+input,select,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:6px 8px;min-height:36px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--go);min-height:24px}input[type=checkbox]{width:16px;min-height:16px;margin:0;accent-color:var(--go)}input[type=color]{padding:2px}
+h2{font-size:14px;margin:16px 0 8px}.mut{color:var(--mut)}.err{color:var(--bad)}.wide{width:100%}.sp{flex:1}
+label,.lab{display:block;color:var(--mut);margin-bottom:3px}.f{margin-bottom:11px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk{display:flex;gap:8px;align-items:center;color:var(--fg)}
+.adds{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}.bar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.lay{list-style:none;margin:0;padding:0}.lay>li{background:var(--card);border-radius:7px;margin-bottom:6px;overflow:hidden}
+.top{display:flex;align-items:center;padding-right:4px}.top button{background:none;padding:4px 7px}.top button:hover{background:var(--field)}
+.top .t{flex:1;min-width:0;display:flex;align-items:center;gap:9px;text-align:left;padding:6px 8px;border-radius:0}.top .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th{flex:none;width:40px;height:36px;object-fit:contain;image-rendering:pixelated;display:grid;place-items:center;font-size:15px;background:#14161b;border-radius:4px}
+.dec{image-rendering:auto}
+.vars{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.vars button{min-height:28px;padding:3px 8px;font-size:12px}
+.off .t{opacity:.5}.set{padding:4px 10px 10px;border-top:1px solid var(--line)}
+.prev{position:relative;height:130px;margin:8px 0 12px;border-radius:5px;overflow:hidden;background:repeating-conic-gradient(#2b2f3a 0 25%,#20232b 0 50%) 0/18px 18px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;width:calc(100vw - 16px);max-width:680px;padding:12px}dialog::backdrop{background:#000a}dialog .grid{max-height:56vh}
+</style></head><body><div id="top"></div><div id="list"></div><dialog id="dlg"></dialog><input id="file" type="file" accept="image/png,image/gif,image/webp,image/jpeg" hidden>
+<script src="/i18n.js"></script><script src="/commun.js"></script><script>
+const $=i=>document.getElementById(i),uid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");
+let O=null,cur=null,sel=null,lib={decor:[],perso:[],fonts:[],labels:{}},undo=[],redo=[],last="",timer=null,saving=Promise.resolve(),prev=null,msg="",bad=false;
+const base={rot:0,opacity:1,flip:false,hidden:false,src:"",smooth:false,scale:3,text:"",font:"",bold:false,size:0,color:"",color2:"",align:"",line:0,lineCol:"#ffffff",shadow:false,anim:""};
+const TXT={type:"texte",dateEn:UI=="en",font:"Arial",bold:true,color:"#ffffff",lineCol:"#1d1f26",align:"center"};
+const STATS={...TXT,preset:"stats",text:UI=="fr"?"Chance : {chance} (taux {taux})\nDurée : {duree}\n{parheure} rencontres/h":"Chance: {chance} (rate {rate})\nTime: {duration}\n{perhour} encounters/h",size:34,align:"left",line:0,bg:"#10131a",bgOp:.5,pad:18};
+const ZONE={type:"zone",font:"Arial",bold:true,size:30,scale:2,color:"#ffffff",lineCol:"#1d1f26",bg:"#10131a",bgOp:.5,pad:18,cols:2,pack:"icones-7"};
+const COUNTER={...TXT,text:UI=="fr"?"{compteur}":"{count}",size:96,line:8,anim:"rebond"};
+const nom=e=>e.preset=="horloge"?"Date et heure":e.preset=="stats"?"Statistiques":e.type=="zone"?"Encounter slots":e.type=="texte"?(/^\{(compteur|count)\}$/.test(e.text)?"Compteur":"Texte : "+(e.text.split("\n")[0]||"vide")):e.type=="sprite"?(CAT?nomDe(lireSprite(e.src).id):"Pokémon"):lib.labels[e.src]?"Décor : "+lib.labels[e.src]:(e.src.startsWith("decor/")?"Décor : ":"Image : ")+e.src.split("/")[1].replace(/\.\w+$/,"").replaceAll("-"," ");
+const thumb=e=>["texte","zone"].includes(e.type)?h("span",{className:"th"},e.type=="zone"?"%":e.preset=="horloge"?"◷":/\{(compteur|count)\}/.test(e.text)?"123":"Aa"):h("img",{className:"th"+(e.src.startsWith("decor/")?" dec":""),src:url(e.src),alt:""});
+
+/* enregistrement immédiat : les sources OBS suivent */
+function push(){const j=JSON.stringify([cur.elements,cur.keep]);if(j==last)return;undo.push(last);if(undo.length>100)undo.shift();redo=[];last=j;send();labels()}
+function send(){clearTimeout(timer);timer=setTimeout(flush,60)}
+function flush(){clearTimeout(timer);timer=null;const b={id:cur.id,elements:structuredClone(cur.elements),keep:cur.keep};saving=saving.then(()=>api("/api/elements",b)).catch(e=>say("Non enregistré : "+e.message,1));return saving}
+async function settle(){if(timer)flush();await saving}
+function step(a,b){if(!a.length)return;b.push(last);last=a.pop();[cur.elements,cur.keep]=JSON.parse(last);send();all()}
+function say(t,err){msg=t;bad=!!err;const m=$("msg");if(m){m.textContent=T(t);m.className=err?"err":"mut"}}
+// met à jour sans recréer les boutons, sinon le clic qui quitte un champ serait perdu
+function labels(){cur.elements.forEach(e=>{const t=$("n-"+e.id);if(t)t.textContent=T(nom(e))});if($("ub")){$("ub").disabled=!undo.length;$("rb").disabled=!redo.length}}
+
+async function toOBS(slot=""){await settle();try{say((await api("/api/obs-overlay",{id:cur.id,slot})).message)}catch(e){say(e.message,1)}}
+async function add(e,under){const n={...base,id:uid(),slot:uid(),x:Math.round(O.w/2),y:Math.round(O.h/2),...e};under?cur.elements.unshift(n):cur.elements.push(n);sel=n.id;push();all();await toOBS(n.slot)}
+async function horloge(){await settle();try{const r=await api("/api/horloge",{});await open_("commun");sel=r.shown?cur.elements.find(e=>e.preset=="horloge")?.id:null;say(r.message);all()}catch(e){say(e.message,1)}}
+async function del(e){cur.elements=cur.elements.filter(x=>x!=e);sel=null;push();all();await settle();api("/api/retirer",{slot:e.slot}).catch(()=>{})}
+// même taille de pixel que le premier Pokémon en pixel art
+const pixel=()=>cur.elements.find(e=>e.type=="sprite"&&!e.smooth)?.scale||3;
+async function ajouterImage(s){const i=new Image;i.src=url(s);try{await i.decode()}catch{} // au plus 40 % du canevas
+  const k=i.naturalWidth?Math.min(1,O.w*.4/i.naturalWidth,O.h*.4/i.naturalHeight):1;add({type:"image",src:s,smooth:true,scale:Math.max(.05,Math.round(k*100)/100)})}
+function starter(p){const px=p.smooth?3:p.scale,x=Math.round(O.w/2),y=Math.round(O.h*.62),m=e=>({...base,id:uid(),slot:uid(),x,y,...e});
+  cur.elements=[m({type:"image",src:"decor/herbe-jour.png",scale:px,y:Math.round(y+13*px),line:px}),m({type:"sprite",src:p.src,scale:p.scale,smooth:p.smooth}),m({...COUNTER,y:Math.round(O.h*.78)})];cur.keep=true;push();all();toOBS()}
+
+function all(){head();list()}
+function head(){
+  const clk=O.hunts.find(x=>x.id=="commun")?.elements.find(e=>e.preset=="horloge"),on=clk&&!clk.hidden&&O.clock!==false;
+  $("top").replaceChildren(...[tabs("overlay"),
+    h("button",{className:"wide f"+(on?"":" main"),"aria-pressed":!!on,onclick:horloge},on?"Masquer la date et l'heure":"Afficher la date et l'heure"),
+    O.hunts.length?h("div",{className:"f"},h("label",{htmlFor:"hu"},"Shasse"),h("select",{id:"hu",onchange:e=>open_(e.target.value)},O.hunts.map(x=>h("option",{value:x.id,selected:x.id==cur?.id},x.id=="commun"?"Commun (toujours affiché)":raw(x.name))))):h("p",{className:"mut"},"Crée d'abord une shasse dans l'onglet Shasses."),
+    cur&&h("div",{className:"adds"},
+      h("button",{onclick:()=>pickSprite(p=>add({type:"sprite",src:p.src,scale:p.scale,smooth:p.smooth}))},"+ Pokémon"),
+      h("button",{onclick:()=>pickImage(s=>s.startsWith("perso/")?ajouterImage(s):add({type:"image",src:s,scale:pixel()},1))},"+ Décor"),
+      h("button",{onclick:()=>importer(ajouterImage)},"+ Importer une image"),
+      h("button",{onclick:()=>add(COUNTER)},"+ Compteur"),h("button",{onclick:()=>add({...TXT,text:UI=="fr"?"{nom}":"{name}",size:48,line:4})},"+ Texte"),
+      cur.id!="commun"&&h("button",{onclick:()=>add(STATS)},"+ Statistiques"),cur.id!="commun"&&h("button",{onclick:()=>{add(ZONE).then(()=>{if(!cur.info?.zone)say("Source créée. Choisis maintenant la zone de cette shasse dans l'onglet Encounter Slots.")})}},"+ Encounter slots")),
+    h("p",{id:"msg",role:"status",className:bad?"err":"mut",style:"margin:8px 0"},msg)].filter(Boolean))}
+function list(){
+  prev=null;if(!cur)return $("list").replaceChildren();
+  const a=cur.elements,n=a.length,others=O.hunts.filter(x=>x.id!=cur.id&&x.id!="commun"&&cur.id!="commun"&&x.elements.length);
+  $("list").replaceChildren(...[
+    n?h("ul",{className:"lay"},a.map(e=>h("li",{className:e.hidden?"off":""},h("div",{className:"top"},
+        h("button",{className:"t","aria-expanded":e.id==sel,onclick:()=>{sel=sel==e.id?null:e.id;list()}},thumb(e),h("span",{id:"n-"+e.id},nom(e))),
+        h("button",{title:e.hidden?"Afficher":"Masquer","aria-label":e.hidden?"Afficher":"Masquer",onclick:()=>{e.hidden=!e.hidden;push();list()}},e.hidden?"○":"●")),
+        e.id==sel?settings(e):null)).reverse())
+      :h("div",{},h("p",{className:"mut"},cur.id=="commun"?"Ajoute ici ce qui doit rester à l'écran quelle que soit la shasse.":"Pas encore d'overlay pour cette shasse."),cur.id!="commun"&&h("button",{className:"main wide",onclick:()=>pickSprite(starter)},"Choisir le Pokémon et créer l'overlay")),
+    O.heavy?h("div",{className:"f",style:"background:var(--card);border-radius:7px;padding:10px"},h("p",{style:"margin:0 0 8px"},`${O.heavy} source${O.heavy>1?"s":""} de Pokémon ou décor utilise${O.heavy>1?"nt":""} encore une page web. En image simple, OBS consomme moins.`),h("button",{className:"main wide",onclick:async e=>{e.target.disabled=true;let m,k;try{m=(await api("/api/alleger",{})).message}catch(x){m=x.message;k=1}await open_(cur.id);say(m,k)}},"Alléger")):null,
+    n?h("button",{className:"wide",onclick:()=>toOBS()},"Recréer les sources manquantes dans OBS"):null,
+    h("div",{className:"bar",style:"margin-top:10px"},h("button",{id:"ub",onclick:()=>step(undo,redo),disabled:!undo.length},UI=="fr"?"Annuler":"Undo"),h("button",{id:"rb",onclick:()=>step(redo,undo),disabled:!redo.length},"Rétablir")),
+    cur.id=="commun"?null:h("label",{className:"chk f"},h("input",{type:"checkbox",checked:cur.keep,onchange:e=>{cur.keep=e.target.checked;push()}}),"Garder affiché quand la shasse est arrêtée"),
+    others.length?h("div",{className:"f"},h("label",{htmlFor:"cp"},"Reprendre l'overlay d'une autre shasse"),h("select",{id:"cp",onchange:v=>{const o=O.hunts.find(x=>x.id==v.target.value);if(!o)return;cur.elements=structuredClone(o.elements).map(e=>({...e,id:uid()}));sel=null;push();all()}},h("option",{value:""},"Choisir…"),others.map(x=>h("option",{value:x.id},raw(x.name))))):null].filter(Boolean));
+  show()}
+function show(){ // aperçu de l'élément ouvert
+  const e=cur?.elements.find(x=>x.id==sel),b=$("prev");if(!e||!b)return;
+  cur.info&&Object.assign(cur,{odds:cur.info.odds,elapsed:cur.info.elapsed,timed:cur.info.timed,total:cur.info.total,zone:cur.info.zone});
+  if(!prev){prev=new Item;b.replaceChildren(prev.el);new ResizeObserver(fitPrev).observe(prev.box)}
+  const v={...e,x:0,y:0,rot:0,hidden:false,align:"center"},im=prev.img,px=!["texte","zone"].includes(e.type)&&!e.smooth;
+  const sp=cur.elements.find(x=>x.type=="sprite");cur.pokemon=sp&&CAT?nomDe(lireSprite(sp.src).id):"";
+  if(px){const f=()=>{const n=prev?.img;if(!n?.naturalWidth)return;const k=Math.max(1,Math.min(Math.round(e.scale),Math.floor(Math.min((b.clientWidth-20)/n.naturalWidth,(b.clientHeight-16)/n.naturalHeight))));
+    prev.set({...v,scale:k,line:e.line*k/e.scale},cur);fitPrev()}; // échelle entière : aucune ligne de pixels perdue
+    prev.set(v,cur);prev.img.complete?f():prev.img.addEventListener("load",f,{once:true})}else prev.set(v,cur);fitPrev()}
+function fitPrev(){const b=$("prev");if(!b||!prev)return;const w=prev.box.offsetWidth,t=prev.box.offsetHeight;if(!w||!t)return;const k=Math.min(1,(b.clientWidth-24)/w,(b.clientHeight-20)/t);
+  prev.el.style.left="50%";prev.el.style.top=b.clientHeight/2+t*k/2+"px";prev.el.style.transform=`translate(-50%,-100%) scale(${k})`}
+const CHIPS=UI=="fr"?{compteur:"Compteur",nom:"Shasse",pokemon:"Pokémon",taux:"Taux",chance:"Chance cumulée",duree:"Durée",parheure:"Renc./h",zone:"Zone",total:"Total groupe",jour:"Jour",nomjour:"Nom du jour",mois:"Mois",nummois:"Mois (chiffres)",annee:"Année",heures:"Heures",minutes:"Minutes",secondes:"Secondes"}
+  :{count:"Counter",name:"Hunt",pokemon:"Pokémon",rate:"Rate",chance:"Total chance",duration:"Time",perhour:"Enc./h",area:"Area",total:"Group total",day:"Day",weekday:"Weekday",month:"Month",monthnum:"Month (number)",year:"Year",hours:"Hours",minutes:"Minutes",seconds:"Seconds"};
+const READY=UI=="fr"?[["hh:mm:ss","{heures}:{minutes}:{secondes}"],["hh:mm","{heures}:{minutes}"],["01 janvier 2027","{jour} {mois} {annee}"],["01/01/2027","{jour}/{nummois}/{annee}"]]
+  :[["hh:mm:ss","{hours}:{minutes}:{seconds}"],["hh:mm","{hours}:{minutes}"],["January 01, 2027","{month} {day}, {year}"],["2027-01-01","{year}-{monthnum}-{day}"]];
+function settings(e){
+  const t=e.type=="texte",z=e.type=="zone";let c=0;const id=()=>"s"+c++;
+  const live=(key,num)=>({oninput:v=>{const x=num?+v.target.value:v.target.value;if(num&&(v.target.value===""||!isFinite(x)))return;if(key=="scale"&&e.type=="sprite"&&!e.smooth)cur.elements.forEach(d=>{if(d.src.startsWith("decor/")&&d.scale==e.scale){if(d.line==e.scale)d.line=x;d.scale=x}}); // les socles gardent la même taille de pixel
+    e[key]=x;show();if(!timer)send()},onchange:push});
+  const F=(l,i,...k)=>h("div",{className:"f"},h("label",{htmlFor:i},l),...k);
+  const num=(l,key,p)=>{const i=id();return F(l,i,h("input",{id:i,type:"number",value:e[key],...p,...live(key,1)}))};
+  const col=(l,key,d)=>{const i=id();return F(l,i,couleur(i,e[key]||d||"#ffffff",v=>{e[key]=v;show();if(!timer)send()},push))};
+  const chk=(l,key)=>h("label",{className:"chk f"},h("input",{type:"checkbox",checked:e[key],onchange:v=>{e[key]=v.target.checked;show();push()}}),l);
+  const pick=(l,key,o,css)=>{const i=id();return F(l,i,h("select",{id:i,onchange:v=>{e[key]=v.target.value;show();push()}},o.map(([a,b])=>h("option",{value:a,selected:a==e[key],style:css?`font-family:"${a.replace(/["\\]/g,"")}"`:""},b))))};
+  const op=id();
+  const ins=v=>{const a=$("tx"),p=a.selectionStart??a.value.length;e.text=(a.value.slice(0,p)+v+a.value.slice(a.selectionEnd??p)).slice(0,300);push();list()};
+  return h("div",{className:"set"},...[h("div",{className:"prev",id:"prev"}),
+    e.type=="sprite"&&h("button",{className:"wide f",onclick:()=>pickSprite(p=>{e.src=p.src;if(e.smooth!=p.smooth){e.smooth=p.smooth;e.scale=p.scale}push();list()},e.src)},"Changer de Pokémon"),
+    z&&h("p",{className:"mut",style:"margin:0 0 10px"},"Les Pokémon et pourcentages se règlent dans l'onglet Encounter Slots."),
+    z&&h("div",{className:"two"},num("Taille du texte","size",{min:6,max:300}),num("Colonnes","cols",{min:1,max:10})),
+    z&&pick("Style des images","pack",[["icones-7","Mini-icônes"],["gv-black-white-animated","Noir / Blanc animé"],["gv-black-white","Noir / Blanc"],["other-home","Pokémon HOME"]]),
+    z&&h("label",{className:"chk f"},h("input",{type:"checkbox",checked:!e.noTitle,onchange:v=>{e.noTitle=!v.target.checked;show();push()}}),"Afficher le nom de la zone"),
+    e.type=="image"&&h("button",{className:"wide f",onclick:()=>pickImage(s=>{e.src=s;push();list()})},"Changer l'image"),
+    t&&h("div",{className:"f"},h("label",{htmlFor:"tx"},"Texte"),h("textarea",{id:"tx",rows:3,maxLength:300,value:e.text,...live("text")}),h("div",{className:"vars"},Object.entries(CHIPS).map(([k,l])=>h("button",{title:"{"+k+"}",onclick:()=>ins("{"+k+"}")},l))),h("div",{className:"vars"},h("span",{className:"mut",style:"align-self:center;font-size:12px"},"Formats prêts :"),READY.map(([l,v])=>h("button",{title:v,onclick:()=>ins(v)},l)))),
+    t&&/\{(date|mois|nomjour|month|weekday)\}/.test(e.text)&&chk("Date en anglais","dateEn"),
+    (t||z)&&pick("Police","font",[...new Set([e.font,...lib.fonts])].filter(Boolean).map(f=>[f,f]),1),
+    t&&h("div",{className:"two"},num("Taille","size",{min:6,max:800}),pick("Alignement","align",[["center","Centré"],["left","À gauche"],["right","À droite"]])),
+    t&&e.text.includes("\n")&&num("Taille de la 1re ligne (%, 0 = normale)","first",{min:0,max:400,step:5}),
+    (t||z)&&chk("Gras","bold"),(t||z)&&h("div",{className:"two"},col("Couleur du haut","color"),col("Couleur du bas","color2",e.color)),
+    (t||z)&&h("div",{className:"two"},num("Marge de l'encart","pad",{min:0,max:300}),col("Fond de l'encart","bg","#10131a")),
+    (t||z)&&F("Opacité du fond","bo",h("input",{id:"bo",type:"range",min:0,max:1,step:.05,value:e.bgOp||0,...live("bgOp",1)})),
+    !t&&num(z?"Échelle des images":e.smooth?"Échelle":"Échelle (pixels nets : nombre entier)","scale",e.smooth?{min:.05,max:40,step:.05}:{min:1,max:40,step:1}),
+    h("div",{className:"two"},num("Contour","line",{min:0,max:60,step:.5}),col("Couleur du contour","lineCol")),
+    F("Opacité",op,h("input",{id:op,type:"range",min:0,max:1,step:.05,value:e.opacity,...live("opacity",1)})),
+    chk("Ombre portée","shadow"),!t&&!z&&chk("Retourner","flip"),!t&&!z&&chk("Lisser l'image","smooth"),
+    !z&&!e.src.startsWith("decor/")&&pick("Animation","anim",[["","Aucune"],["rebond","Rebond à chaque rencontre"],["flotte","Flottement"]]),
+    h("div",{className:"bar",style:"margin:0"},h("button",{onclick:()=>add({...structuredClone(e),id:uid(),slot:uid(),x:e.x+40,y:e.y+40})},"Dupliquer"),h("span",{className:"sp"}),h("button",{className:"link err",onclick:()=>del(e)},"Supprimer"))].filter(Boolean))}
+
+/* bibliothèques */
+function dialog(title,...body){const d=$("dlg");d.replaceChildren(h("div",{className:"bar"},h("h2",{style:"margin:0;flex:1"},title),h("button",{onclick:()=>d.close()},"Fermer")),...body);d.showModal()}
+function pickSprite(f,c){dialog("Choisir un Pokémon",choixSprite(c,p=>{$("dlg").close();f(p)}))}
+function importer(f){const i=$("file");i.value="";i.onchange=async()=>{const x=i.files[0];if(!x)return;try{const r=await api("/api/upload?nom="+encodeURIComponent(x.name),x);lib=await api("/api/biblio");$("dlg").close();say("");f(r.src)}catch(e){$("dlg").close();say(e.message,1)}};i.click()}
+function pickImage(f){const g=(l,a)=>a.length?[h("h2",{},l),h("div",{className:"grid"+(a==lib.decor?" soc":"")},a.map(s=>h("button",{title:lib.labels[s]||s.split("/")[1],onclick:()=>{$("dlg").close();f(s)}},h("img",{src:url(s),alt:""}),h("span",{},lib.labels[s]||s.split("/")[1].replace(/\.\w+$/,"").replaceAll("-"," ")))))]:[];
+  dialog("Décors et images",h("button",{className:"main wide",onclick:()=>importer(f)},"Importer une image de mon PC"),...g("Décors",lib.decor),...g("Mes images",lib.perso))}
+
+async function open_(id){await settle();O=await api("/api/overlay?tout");LANG=O.lang||"";cur=O.hunts.find(x=>x.id==id)||O.hunts.find(x=>x.active)||O.hunts[0]||null;sel=null;undo=[];redo=[];msg="";
+  if(cur){last=JSON.stringify([cur.elements,cur.keep]);history.replaceState(null,"","#"+cur.id)}all()}
+let down=false;
+async function live(){try{const n=await api("/api/overlay?tout&apercu="+(cur?.id||""));if(down){down=false;say("")}const c=n.hunts.find(x=>x.id==cur?.id);if(c){cur.count=c.count;cur.info=c.info;const e=cur.elements.find(x=>x.id==sel);if(e&&(e.type=="zone"||e.type=="texte"&&e.text.includes("{")))show()}}catch{down=true;say("Détecteur arrêté. Reconnexion…",1)}}
+document.addEventListener("click",async e=>{const a=e.target.closest(".tabs a");if(a){e.preventDefault();await settle();location.href=a.href}});
+(async()=>{await catalogue();lib=await api("/api/biblio");await open_(location.hash.slice(1));live();setInterval(()=>document.hidden||live(),600)})();
+</script></body></html>

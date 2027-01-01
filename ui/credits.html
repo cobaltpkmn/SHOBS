@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHOBS - Credits</title>
+<style>
+:root{--bg:#1d1f26;--card:#272a33;--field:#363a46;--line:#454a59;--fg:#f3f4f7;--mut:#a9adba;--go:#3ecf7c;--bad:#ff7a70;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:10px;background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button{background:var(--field);border:0;border-radius:5px;padding:7px 10px;cursor:pointer;min-height:34px}button:hover{background:#444958}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--go);color:#06210f;font-weight:600}button.main:hover{background:#5bdd92}button.link{background:none;color:var(--mut)}button.link:hover{color:var(--fg)}
+:focus-visible{outline:2px solid #8fb7ff;outline-offset:1px}
+input,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:6px 8px;min-height:36px}input[type=checkbox]{width:16px;min-height:16px;margin:0;accent-color:var(--go)}
+h2{font-size:14px;margin:0 0 8px}.mut{color:var(--mut)}.err{color:var(--bad)}.wide{width:100%}label{display:block;color:var(--mut);margin-bottom:3px}.f{margin-bottom:11px}.chk{display:flex;gap:8px;align-items:center;color:var(--fg)}
+.card{background:var(--card);border-radius:7px;padding:10px;margin-bottom:12px}.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.sl{display:flex;align-items:center;gap:8px;padding:3px 0}.sl .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sl input{width:72px}.ic{width:40px;height:30px;object-fit:contain;image-rendering:pixelated}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.pv{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 10px}.pv span{display:flex;align-items:center;gap:2px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;width:calc(100vw - 16px);max-width:680px;padding:12px}dialog::backdrop{background:#000a}dialog .grid{max-height:56vh}
+.con{background:var(--card);border-radius:7px;padding:10px;margin-bottom:8px}.cim{width:96px;height:64px;object-fit:contain;background:#000;border-radius:3px;flex:none}label.chk{margin-top:6px}
+.cr{display:grid;grid-template-columns:minmax(90px,2fr) 3fr;gap:3px 12px;padding:7px 0;border-top:1px solid var(--line)}.cr:first-of-type{border:0}.cr span:last-child{grid-column:2}
+</style></head><body><main id="a"></main><script src="/i18n.js"></script><script src="/commun.js"></script><script>
+// élément, qui, précision
+const C=[["Conçu par",[["SHOBS","CobaltPkmn","Idée, essais et publication"],["Code","Claude (Anthropic)","Développé avec une IA"]]],
+["Données et images",[["Sprites des Pokémon","PokeAPI","Images issues des jeux, réunies par les contributeurs du projet PokeAPI/sprites"],["Sprites 3D animés","Pokémon Showdown","Par l'intermédiaire de PokeAPI"],["Taux de rencontre","PokeAPI","Tables de rencontre des jeux"],["Noms des Pokémon et des lieux","PokeAPI"],["Socles de combat","Sunday-Domeko","Planche de socles extraite des jeux"],["Autres décors","SHOBS","Dessinés pour ce plug-in"]]],
+["Inspirations",[["Calcul des rencontres","Pokémon Encounter Calculator, par Angeflo","Idée des réglages. Aucune donnée n'en est reprise"],["Compteur automatique","Auto Shiny Counter"],["Plusieurs shasses et overlay","Encounty, par ZSleyer"]]],
+["Logiciels",[["Diffusion","OBS Studio et obs-websocket","OBS Project"],["Langage","Go","The Go Authors"],["Connexion à OBS","gorilla/websocket","The Gorilla WebSocket Authors"]]]];
+document.getElementById("a").append(tabs("credits"),...C.map(([t,l])=>h("section",{className:"card"},h("h2",{},t),l.map(([a,b,c])=>h("div",{className:"cr"},h("span",{className:"mut"},a),h("b",{style:"font-weight:600"},b),c?h("span",{className:"mut",style:"font-size:12px"},c):null)))),
+  h("p",{className:"mut",style:"font-size:12px"},"Pokémon, ses noms et ses graphismes appartiennent à Nintendo, Creatures Inc., GAME FREAK et The Pokémon Company. SHOBS est un projet de fan, sans lien avec eux."));
+</script></body></html>

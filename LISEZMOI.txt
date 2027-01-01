@@ -1,0 +1,111 @@
+SHOBS - PANNEAU DE SHASSE POUR OBS
+(English manual: README.txt)
+
+INSTALLATION (une seule fois)
+1. Décompresse le dossier dans un endroit fixe, par exemple Documents\SHOBS.
+   Pas dans Program Files : l'outil doit pouvoir y écrire.
+2. OBS > Outils > Paramètres du serveur WebSocket : coche « Activer le serveur WebSocket ».
+3. OBS > Outils > Scripts > + : choisis SHOBS.lua.
+   L'« Adresse du panneau » s'affiche à droite : copie-la.
+4. OBS > Docks > Docks de navigateur personnalisés : nom « SHOBS », colle l'adresse, Appliquer.
+Ensuite, tout démarre et se ferme avec OBS.
+Le panneau est en anglais au départ : onglet « Settings » > « SHOBS language » > Français.
+
+CRÉER UNE SHASSE
+Nouvelle shasse > choisis la source (UP1...) > Capturer l'image à détecter.
+Va jusqu'à une rencontre, clique sur Figer, recule si besoin, encadre un détail
+toujours identique (texte du menu de combat, cadre des PV), sans le Pokémon ni le décor.
+
+PLUSIEURS CONSOLES
+- Même compteur : ajoute les consoles dans la même shasse.
+- Compteurs séparés : une shasse par console. Elles tournent en même temps.
+
+POKÉMON, DÉCOR ET COMPTEUR À L'ÉCRAN
+Choisis le Pokémon dans la shasse : en l'enregistrant, l'outil crée les sources
+« Sprite - Pokémon (SHOBS) », « Counter - Shasse (SHOBS) » et « Overlay - Shasse (SHOBS) »
+dans la scène affichée. Leur nom suit la shasse, sauf si tu les renommes toi-même. Déplace-les et redimensionne-les dans l'aperçu
+d'OBS comme n'importe quelle source.
+Onglet « Overlay » du panneau : ajouter ou régler Pokémon, décors, images importées et
+textes (police, couleurs, contour, animation). Chaque ajout crée sa source dans OBS.
+Pokémon et décors sont mis à l'échelle en mode « Point ».
+Shasse suivante : « Réutiliser celles de ... » garde les mêmes sources au même endroit,
+seul le Pokémon change. Pour deux shasses à l'écran en même temps, crée de nouvelles
+sources pour la deuxième.
+
+SHINY !
+Bouton « ✨ Shiny » d'une shasse lancée : elle s'arrête, compteur gardé, et reste dans la
+liste. Choisis la console dans les images : OBS passe sur la scène choisie,
+affiche cette console et masque les autres. La console doit déjà être dans cette
+scène. La webcam et le reste ne bougent pas.
+La scène se choisit la première fois et reste mémorisée pour le groupe.
+« Annuler » relance la shasse. « Revenir » remet la scène d'avant.
+
+CONSOLES (PLUSIEURS DS)
+Onglet « Consoles ». Associe chaque source à sa console, puis
+verrouille. Si le numéro d'une console change quand tu relances son logiciel de capture,
+SHOBS la redonne à sa source. Lance les captures dans l'ordre UP1, UP2, UP3, UP4.
+Deux consoles inversées : choisis la bonne dans la liste, elles s'échangent.
+
+GROUPES
+Glisse une shasse pour la déplacer ou la ranger dans un groupe. Prends-la n'importe où,
+sauf sur ses boutons.
+« Nouveau groupe » (nommé « Shiny Quest » par défaut). Le bouton ⚙️ sert à le renommer,
+choisir son jeu, y créer une shasse, le monter ou le dissoudre (les shasses sont gardées). « Lancer » démarre
+tout le groupe. Pour y ranger une shasse : clique sur son nom, puis champ « Groupe ».
+
+COULEUR
+Elle est tirée au hasard parmi les couleurs les plus présentes du sprite. Clique sur le nom
+de la shasse pour en choisir une autre.
+
+ENCOUNTER SLOTS
+Choisis la shasse, le jeu, le lieu et le type de rencontre. Les pourcentages tiennent compte
+du moment, de la saison, des essaims, du Poké Radar, de la radio, de la cartouche GBA, du
+Repousse et des talents Statik, Magnépiège, Regard Vif et Intimidation. Tout reste
+modifiable. « Afficher la zone dans OBS » crée l'encart.
+
+DATE, HEURE ET STATISTIQUES
+Onglet « Overlay » : « Afficher la date et l'heure » en un clic.
+Dans un texte : {heures}:{minutes}:{secondes}, {jour} {nomjour} {mois} {nummois} {annee},
+{compteur} {nom} {pokemon} {taux} {chance} {duree} {parheure} {zone} {total}.
+« + Statistiques » : taux, chance cumulée, durée, rencontres par heure. Le taux shiny se
+choisit dans la shasse. La durée ne compte que lorsque la shasse est lancée ; remettre le
+compteur à 0 la remet à zéro.
+
+NOMS ANGLAIS
+La recherche accepte le français et l'anglais. La langue des noms se change dans « Paramètres »,
+y compris pour le nom des sources. Dans un texte, {pokemon} affiche le nom du Pokémon.
+
+INTERNET
+Chaque sprite est téléchargé à son premier affichage, puis gardé avec tes données.
+Tout le reste fonctionne sans connexion.
+
+SEUIL
+La barre montre la ressemblance en direct, le trait blanc est le seuil.
+Une rencontre est ratée : baisse le seuil. Une fausse est comptée : monte-le,
+ou encadre une zone avec plus de texte.
+
+RACCOURCIS / STREAM DECK
+OBS > Paramètres > Raccourcis clavier, cherche « SHOBS ». Donne ensuite la même
+combinaison à une action « Raccourci » du Stream Deck. Les numéros 1 à 6 suivent
+l'ordre de la liste du panneau.
+« SHOBS - shiny sur la console 1 à 4 » fait la bascule sans passer par le panneau.
+
+DONNÉES
+Elles sont dans %APPDATA%\SHOBS, hors du dossier du programme : le remplacer n'efface rien.
+Une sauvegarde par jour est gardée dans « sauvegardes ». Pour ouvrir ce dossier : onglet
+« Paramètres » > « Ouvrir le dossier ».
+
+METTRE À JOUR
+Quand une nouvelle version sort, un bandeau s'affiche dans l'onglet « Shasses ». Clique sur
+« Mettre à jour » : elle s'installe au prochain démarrage d'OBS. Tes données sont gardées.
+Ta version et la recherche manuelle sont dans l'onglet « Paramètres ».
+Un souci ? Ferme OBS et renomme SHOBS-ancien.exe en SHOBS-maj.exe : la version précédente
+revient au prochain démarrage.
+
+VIE PRIVÉE
+L'outil parle à OBS sur ton ordinateur. Internet sert à télécharger les sprites
+affichés (banque publique PokeAPI sur GitHub), gardés ensuite avec tes données, et à
+chercher les mises à jour sur GitHub. Aucune donnée n'est envoyée.
+Il lit le mot de passe WebSocket dans la configuration d'OBS pour t'éviter de le saisir.
+Le code est sur https://github.com/cobaltpkmn/SHOBS Les sprites Pokémon appartiennent à The Pokémon Company.
+La liste complète des crédits est dans l'onglet « Crédits ».

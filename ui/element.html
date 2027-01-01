@@ -1,0 +1,30 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>SHOBS</title>
+<style>html,body{margin:0;background:transparent;overflow:hidden}</style></head><body><script src="/i18n.js"></script><script src="/commun.js"></script><script>
+// Un élément = une source OBS. La page mesure son contenu et la source s'y ajuste.
+const slot=new URLSearchParams(location.search).get("s"),it=new Item;document.body.append(it.el);let cur=null,sent="",sig="",tries=0,next=0,wk="",wmax=0,want=[0,0];
+function place(){if(!cur)return;const e=cur.e,b=it.box,w=b.offsetWidth,hh=b.offsetHeight;if(!w||!hh||!["texte","zone"].includes(e.type)&&!it.img?.naturalWidth)return;
+  const p=Math.ceil(2+e.line+ombre(e)+(e.anim=="flotte"?11:0)),px=p+(e.anim=="rebond"?Math.ceil(w*.12):0),pt=p+(e.anim=="rebond"?Math.ceil(hh*.23):0);
+  let W=Math.ceil(w+2*px),dx=0;const H=Math.ceil(hh+pt+p);
+  // un texte qui change (heure, compteur) ne fait pas varier la largeur de la source à chaque seconde
+  if(e.type=="texte"){const k=JSON.stringify(e)+cur.hunt;if(k!=wk||W<wmax*.85){wk=k;wmax=W}wmax=Math.max(wmax,W);dx=(wmax-W)*({left:0,right:1}[e.align]??.5);W=wmax}
+  // position entière, sans transformation : pixels nets et rien de coupé
+  it.el.style.transform="none";it.el.style.left=Math.round(px+dx)+"px";it.el.style.top=pt+"px";
+  want=[W,H];const s=W+"x"+H,now=Date.now();if(s!=sent){sent=s;tries=0;next=0}
+  // OBS enregistre parfois la taille sans l'appliquer : on vérifie la taille réelle et on redemande
+  if((innerWidth!=W||innerHeight!=H)&&now>=next&&tries<40){tries++;next=now+Math.min(5000,400*tries);api("/api/taille",{slot,w:W,h:H}).catch(()=>{})}}
+let pending=0;
+function later(ms=60){clearTimeout(pending);pending=setTimeout(()=>{place();if(cur&&(innerWidth!=want[0]||innerHeight!=want[1])&&tries<40)later(400)},ms)}
+function draw(){if(!cur)return;it.set({...cur.e,rot:0},cur);place()}
+function recu(o){
+  if(o?.ui&&o.ui!=UI){location.reload();return}
+  if(!o){it.el.style.visibility="hidden";cur=null;return}
+  if(cur&&cur.hunt!=o.hunt)it.n=null; // changement de shasse : pas de rebond
+  cur=o;it.el.style.visibility="";draw();later();
+  if(it.img&&!it.img.complete)it.img.addEventListener("load",()=>later(0),{once:true});
+  for(const i of it.box.querySelectorAll("img"))if(!i.complete)i.addEventListener("load",()=>later(0),{once:true});
+  if(o.e.type=="zone"&&!CAT)catalogue().then(()=>{draw();later(300)}).catch(()=>{})}
+function joindre(){const w=new WebSocket("ws://"+location.host+"/ws?s="+slot);w.onmessage=m=>recu(JSON.parse(m.data));w.onclose=()=>setTimeout(joindre,1500)}
+joindre();
+// l'heure est calculée ici, au changement de seconde
+(function seconde(){if(cur?.e.type=="texte"&&HORLOGE.test(cur.e.text))draw();setTimeout(seconde,1000-Date.now()%1000+5)})();
+</script></body></html>

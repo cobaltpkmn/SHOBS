@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHOBS</title>
+<style>
+:root{--bg:#1d1f26;--card:#272a33;--field:#363a46;--line:#454a59;--fg:#f3f4f7;--mut:#a9adba;--go:#3ecf7c;--bad:#ff7a70;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI",system-ui,sans-serif;padding:10px}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--field);border:0;border-radius:5px;padding:7px 11px;cursor:pointer;min-height:34px}
+button:hover{background:#444958}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--go);color:#06210f;font-weight:600}button.main:hover{background:#5bdd92}
+button.stop{background:var(--fg);color:#1d1f26;font-weight:600}
+button.danger{color:var(--bad)}button.link{background:none;color:var(--mut);padding:6px}button.link:hover{color:var(--fg)}
+:focus-visible{outline:2px solid #8fb7ff;outline-offset:1px}
+input,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:7px 8px;min-height:36px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--go)}
+input[type=checkbox]{width:16px;min-height:16px;margin:0;accent-color:var(--go)}
+.bar{display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.sp{flex:1}
+.note{background:#3a3222;color:#ffdc9b;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.err{color:var(--bad)}.mut{color:var(--mut)}
+.card{background:var(--card);border-radius:7px;margin-bottom:7px;overflow:hidden}
+.row{display:flex;align-items:center;gap:8px;padding:6px 7px 6px 0}
+.sw{align-self:stretch;min-width:22px;margin:-6px 0;display:grid;place-items:center;background:var(--c);color:#10131a;font-weight:700;font-size:12px}
+.mini{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+.name{flex:1;min-width:0;text-align:left;background:none;padding:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name:hover{background:none;text-decoration:underline}
+.n{font-variant-numeric:tabular-nums;font-weight:600}
+.head{display:flex;align-items:center;background:var(--c);color:#10131a;padding:2px 10px 2px 9px;gap:8px}
+.head .name{font-weight:700;color:inherit}.head b{font-size:12px}
+.body{padding:8px 10px 10px}
+.count{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.count .n{flex:1;font-size:38px;line-height:1.1;font-weight:700;text-align:center;background:none;padding:0;border:0;min-width:0}
+.card{user-select:none}.card .row,.head{cursor:grab}.grp.over{border-color:var(--go);background:#3ecf7c14}.grip{cursor:grab;touch-action:none;user-select:none}.head .grip{padding:6px 8px;margin:-2px 0 -2px -9px}.drag{opacity:.4;pointer-events:none}.dragging,.dragging *{cursor:grabbing!important}.ins{height:4px;border-radius:2px;background:var(--go);margin:3px 0}
+.mbox{background:#1f3329;border:1px solid var(--go);border-radius:8px;padding:10px;margin-bottom:12px}.mbox p{margin:4px 0 0}.mbox ul{margin:6px 0 0;padding-left:18px}
+.shiny{background:#ffb02e;color:#2b1700;font-weight:700}.shiny:hover{background:#ffc35c}
+.shbox{background:#33291a;border:1px solid #ffb02e;border-radius:8px;padding:10px;margin-bottom:12px}.cons{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px;margin-bottom:10px}.cons button{padding:4px;display:grid;gap:3px;justify-items:center}.cons img{width:100%;height:92px;object-fit:contain;background:#000;border-radius:3px}.cons button[aria-pressed=true]{outline:3px solid #ffb02e}
+.cim{width:96px;height:64px;object-fit:contain;background:#000;border-radius:3px;flex:none}
+.q{text-align:center;font-size:12px;margin:-4px 0 8px}
+.count button.pm{width:48px;height:44px;font-size:20px}
+.src{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;margin-bottom:7px;font-size:13px}
+.src span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m{grid-column:1/-1;height:6px;background:#14161b;border-radius:3px;position:relative}
+.m i{display:block;height:100%;width:0;background:var(--mut);border-radius:3px}.m.on i{background:var(--go)}
+.m u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg)}
+.wide{width:100%}
+label,.lab{display:block;margin:0 0 4px;color:var(--mut)}
+.f{margin-bottom:13px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.con{background:var(--card);border-radius:7px;padding:10px;margin-bottom:8px}
+.con .cap{display:flex;gap:10px;align-items:center;margin:8px 0}
+.con img{max-width:55%;max-height:80px;border-radius:3px;image-rendering:pixelated;background:#000}
+.cols{display:flex;gap:6px}.cols button{width:32px;min-height:28px;padding:0;background:var(--c)}.cols button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--fg)}
+#stage{position:relative;background:#000;border-radius:5px;overflow:hidden;touch-action:none;user-select:none;min-height:120px}
+#stage img{display:block;width:100%;-webkit-user-drag:none}#stage.z{cursor:crosshair}
+#zone{position:absolute;border:2px solid var(--go);box-shadow:0 0 0 2000px #0009;pointer-events:none}
+h1{font-size:16px;margin:0}h2{font-size:14px;margin:0 0 8px}
+details{margin-bottom:13px}summary{cursor:pointer;color:var(--mut);padding:4px 0;margin-bottom:6px}
+.pk>summary{display:flex;align-items:center;gap:8px;background:var(--field);border-radius:5px;color:var(--fg);padding:5px 10px;min-height:42px}
+.bar>button:not(.link){padding:7px 9px}
+.grp{border:1px solid var(--line);border-radius:8px;padding:5px;margin-bottom:9px}.grp .card:last-child{margin-bottom:0}.gh{display:flex;align-items:center;gap:6px;padding:0 2px 4px 5px}.gh .name{font-weight:600}.gh button:not(.name){padding:5px 9px;min-height:30px}
+.gs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 9px}.gf{display:flex;gap:6px;width:100%}
+.empty{padding:26px 10px;text-align:center}
+</style></head><body><main id="app"></main>
+<script src="/i18n.js"></script><script src="/commun.js"></script>
+<script>
+const COLORS=["#4fd98a","#ff9f2e","#45b9f2","#ff8fb8","#b79cf5","#e6d04a"];
+const ODDS=[[0,"Non renseigné"],[8192,"1/8192 (générations 2 à 5)"],[4096,"1/4096 (génération 6 et +)"],[2731,"1/2731 (Noir 2 / Blanc 2, charme)"],[1638,"1/1638 (Masuda, génération 4)"],[1365,"1/1365 (Masuda gén. 5, ou charme gén. 6 et +)"],[1024,"1/1024 (Masuda et charme, Noir 2 / Blanc 2)"],[683,"1/683 (Masuda, génération 6 et +)"],[512,"1/512 (Masuda et charme, génération 6 et +)"]];
+const METHODS={"Murder":4,"Soft Reset":4,"Masuda":8};
+const $app=document.getElementById("app");
+let S=null,view="list",ed=null,cap=null,sig="",srcs={video:[],texts:[]},timer=null;
+
+const act=(id,op,value=0)=>api("/api/action",{id,op,value}).then(tick);
+
+/* ---------- Liste ---------- */
+async function tick(){
+  try{S=await api("/api/state")}catch(e){if(view=="list")sig="",$app.replaceChildren(h("p",{className:"empty mut"},"Détecteur arrêté. Reconnexion…"));return}
+  repeindre();if(view!="list")return;
+  const s=JSON.stringify([S.obs,S.last,S.groups,S.zones,S.maj,mErr,mBusy,mHide,S.ved,sh,shErr,S.hunts.map(x=>x.scene),S.hunts.map(x=>[x.id,x.name,x.group,spriteOf(x),x.color,x.active,x.shown,x.text,x.consoles.map(c=>[c.source,c.threshold])])]);
+  if(s!=sig&&!drag){sig=s;const y=scrollY;$app.replaceChildren(...list());scrollTo(0,y)}
+  LANG=S.lang||"";
+  for(const g of S.groups){const t=document.getElementById("g-"+g.id);if(t)t.textContent=S.hunts.filter(x=>x.group==g.id).reduce((a,x)=>a+x.count,0).toLocaleString(LOC)}
+  for(const x of S.hunts){
+    const c=document.getElementById("c-"+x.id);
+    if(c&&document.activeElement!=c){const t=x.count.toLocaleString(LOC);c.tagName=="INPUT"?c.value=x.count:c.textContent=t}
+    const q=document.getElementById("q-"+x.id);if(q)q.textContent=[x.odds?`1/${x.odds} · ${chance(x.count,x.odds)}`:"",duree(x.elapsed),parHeure(x)=="–"?"":parHeure(x)+"/h"].filter(Boolean).join(" · ");
+    x.live.forEach((l,i)=>{const m=document.getElementById(`m-${x.id}-${i}`);if(!m)return;
+      m.firstChild.style.width=l.score+"%";m.className="m"+(l.score>=x.consoles[i].threshold?" on":"");
+      const t=document.getElementById(`t-${x.id}-${i}`);t.textContent=T(l.err)||l.score+PC;t.className=l.err?"err":"mut n"})}
+}
+function connection(){
+  if(S.obs=="ok")return null;
+  if(S.obs=="motdepasse"){
+    const p=h("input",{type:"password",id:"pw"});
+    return h("form",{className:"note",onsubmit:e=>{e.preventDefault();api("/api/settings",{port:0,password:p.value})}},
+      h("p",{},"OBS a refusé le mot de passe du serveur WebSocket. Copie-le depuis Outils > Paramètres du serveur WebSocket > Afficher les informations de connexion."),
+      h("label",{htmlFor:"pw"},"Mot de passe"),p,h("p"),h("button",{className:"main"},"Se connecter"))}
+  return h("div",{className:"note"},h("p",{},h("b",{},"OBS n'est pas joignable.")),
+    h("p",{},"Dans OBS : Outils > Paramètres du serveur WebSocket, coche « Activer le serveur WebSocket », puis valide."))}
+function list(){
+  const on=S.hunts.some(x=>x.active);
+  return[tabs("shasses"),majBox(),shinyBox(),h("div",{className:"bar"},
+      on?h("button",{onclick:()=>act("","stopall")},"Tout arrêter")
+        :S.last?h("button",{className:"main",onclick:()=>act("","resume")},`Reprendre la session (${S.last})`):null,
+      h("span",{className:"sp"}),h("button",{onclick:()=>grp("","new").then(r=>{gSet=r.id;sig="";tick()})},"Nouveau groupe"),h("button",{onclick:()=>edit()},"Nouvelle shasse")),
+    connection(),
+    S.hunts.length?null:h("div",{className:"empty"},h("p",{},"Aucune shasse pour l'instant."),h("p",{className:"mut"},"Crée-en une : choisis la console, encadre l'image à détecter, et c'est prêt.")),
+    ...S.groups.flatMap(groupe),
+    ...S.hunts.filter(x=>!x.group).map(card)].filter(Boolean)}
+const grp=(id,op,name="")=>api("/api/groupe",{id,op,name}).then(r=>{tick();return r});
+/* --- glisser une shasse, prise n'importe où sauf sur ses boutons --- */
+let drag=false;
+function prendre(ev,x){if(ev.button||drag||ev.target.closest("input,select,button:not(.name)"))return;const me=ev.target.closest(".card"),y0=ev.clientY,line=h("div",{className:"ins"});let to=null,on=false,my=y0,sc=0;
+  const pose=()=>{const el=document.elementFromPoint(innerWidth/2,Math.min(innerHeight-2,Math.max(1,my))),c=el?.closest("[data-h]"),g=el?.closest("[data-g]");
+    if(c){const r=c.getBoundingClientRect(),after=my>r.top+r.height/2;to={target:c.dataset.h,after};after?c.after(line):c.before(line)}
+    else if(g){to={group:g.dataset.g};g.append(line)}
+    else{const all=[...document.querySelectorAll("#app>[data-h]:not(.drag)")];if(all.length){const l=all.at(-1).getBoundingClientRect(),after=my>l.bottom-l.height/2,c=after?all.at(-1):all[0];to={target:c.dataset.h,after};after?c.after(line):c.before(line)}
+      else if(S.hunts.some(y=>y.group)){to={group:""};const s=[...document.querySelectorAll(".grp")].at(-1);if(s&&my>s.getBoundingClientRect().bottom)s.after(line);else{to=null;line.remove()}}}
+    const dans=line.isConnected?line.closest("[data-g]"):null;for(const s of document.querySelectorAll(".grp"))s.classList.toggle("over",s==dans)};
+  const move=e=>{my=e.clientY;if(!on){if(Math.abs(my-y0)<5)return;on=drag=true;me.classList.add("drag");document.body.classList.add("dragging");
+      sc=setInterval(()=>{const d=my<40?-12:my>innerHeight-40?12:0;if(d){scrollBy(0,d);pose()}},30)}pose()};
+  const end=async e=>{removeEventListener("pointermove",move);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);removeEventListener("keydown",esc);clearInterval(sc);
+    me.classList.remove("drag");for(const s of document.querySelectorAll(".grp.over"))s.classList.remove("over");if(on){const no=e=>{e.stopPropagation();e.preventDefault()};addEventListener("click",no,true);setTimeout(()=>removeEventListener("click",no,true),50)}document.body.classList.remove("dragging");line.remove();
+    if(on&&to&&e.type=="pointerup")await api("/api/deplacer",{id:x.id,...to}).catch(()=>{});drag=false;sig="";tick()};
+  const esc=e=>{if(e.key=="Escape")end(e)};
+  addEventListener("pointermove",move);addEventListener("pointerup",end);addEventListener("pointercancel",end);addEventListener("keydown",esc)}
+const card=x=>{const i=S.hunts.indexOf(x);return x.active?openCard(x,i):h("div",{className:"card","data-h":x.id,style:"--c:"+x.color,onpointerdown:e=>prendre(e,x)},h("div",{className:"row"},
+      h("span",{className:"sw grip","aria-hidden":"true",title:`Glisse pour déplacer (raccourcis : shasse ${i+1})`},"⠿"),spriteOf(x)?h("img",{className:"mini",src:url(spriteOf(x)),alt:""}):null,
+      h("button",{className:"name",title:"Modifier "+x.name,onclick:()=>edit(x)},raw(x.name)),
+      h("span",{className:"n",id:"c-"+x.id}),
+      h("button",{className:"main",onclick:()=>act(x.id,"toggle")},"Lancer")))};
+let gSet=null; // groupe dont les réglages sont ouverts
+function groupe(g){
+  const hs=S.hunts.filter(x=>x.group==g.id),on=hs.some(x=>x.active),redraw=()=>{sig="";tick()};
+  return[h("section",{className:"grp","data-g":g.id},h("div",{className:"gh"},
+      h("button",{className:"name","aria-expanded":!g.closed,title:g.closed?"Déplier":"Replier",onclick:()=>grp(g.id,"fold")},raw((g.closed?"▸ ":"▾ ")+g.name)),
+      h("span",{className:"n",id:"g-"+g.id,title:"Total des rencontres du groupe"}),
+      hs.length?h("button",{className:on?"":"main",title:on?"Arrêter tout le groupe":"Lancer tout le groupe",onclick:()=>grp(g.id,on?"stop":"start")},on?"Arrêter":"Lancer"):null,
+      h("button",{"aria-label":"Réglages du groupe "+g.name,title:"Réglages du groupe",onclick:()=>{gSet=gSet==g.id?null:g.id;redraw()}},"⚙️")),
+    gSet==g.id?h("div",{className:"gs"},h("form",{className:"gf",onsubmit:e=>{e.preventDefault();gSet=null;grp(g.id,"rename",e.target.n.value).then(redraw,()=>{})}},
+        h("input",{name:"n",value:g.name,maxLength:60,"aria-label":"Nom du groupe"}),h("button",{className:"main"},"Renommer")),
+      h("label",{style:"display:flex;gap:8px;align-items:center;width:100%;margin:0"},"Jeu",h("select",{onchange:e=>grp(g.id,"game",e.target.value)},h("option",{value:""},"Non choisi"),[1,2,3,4,5,6,7,8,9].map(n=>h("optgroup",{label:GEN[n]},JEUX.filter(j=>j[1]==n).map(j=>h("option",{value:j[0],selected:j[0]==g.game},j[0])))))),
+      h("button",{onclick:()=>edit(null,g.id)},"Nouvelle shasse ici"),h("button",{onclick:()=>grp(g.id,"up")},"Monter"),
+      h("button",{className:"danger",title:"Les shasses sont gardées, hors groupe"+"",onclick:v=>{const b=v.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent=T("Confirmer ?");return}gSet=null;grp(g.id,"delete")}},"Dissoudre")):null,
+    g.closed?null:hs.length?hs.map(card):h("p",{className:"mut",style:"margin:4px 8px 8px"},"Groupe vide. Glisse une shasse ici, ou ajoutes-en une avec ⚙️."))]}
+function openCard(x,i){
+  const c=h("input",{className:"n",id:"c-"+x.id,inputMode:"numeric","aria-label":"Compteur de "+x.name,title:"Clique pour corriger",
+    onkeydown:e=>{if(e.key=="Enter")e.target.blur();if(e.key=="Escape"){e.target.value=S.hunts.find(y=>y.id==x.id).count;e.target.blur()}},
+    onfocus:e=>{e.target.dataset.v=e.target.value;e.target.select()},
+    onblur:e=>{const v=e.target.value.replace(/\s/g,"");if(/^\d{1,8}$/.test(v)&&v!=e.target.dataset.v)act(x.id,"set",+v);else tick()}});
+  return h("div",{className:"card","data-h":x.id,style:"--c:"+x.color,onpointerdown:e=>prendre(e,x)},
+    h("div",{className:"head"},h("b",{className:"grip","aria-hidden":"true",title:`Glisse pour déplacer (raccourcis : shasse ${i+1})`},"⠿"),h("button",{className:"name",title:"Modifier "+x.name,onclick:()=>edit(x)},raw(x.name)),h("b",{},"+"+x.step)),
+    h("div",{className:"body"},
+      h("div",{className:"count"},h("button",{className:"pm","aria-label":"Moins 1",onclick:()=>act(x.id,"minus")},"−"),c,h("button",{className:"pm","aria-label":"Plus 1",onclick:()=>act(x.id,"plus")},"+")),
+      h("div",{className:"mut n q",id:"q-"+x.id,title:"Taux, chance cumulée, durée, rencontres par heure"}),
+      x.consoles.map((s,k)=>h("div",{className:"src"},h("span",{},raw(s.source)),h("span",{id:`t-${x.id}-${k}`}),
+        h("div",{className:"m",id:`m-${x.id}-${k}`,title:"Ressemblance avec l'image. Le trait est le seuil."},h("i"),h("u",{style:`left:${s.threshold}%`})))),
+      x.consoles.length?null:h("p",{className:"mut",style:"margin:0 0 8px"},"Pas de console : comptage à la main."),
+      x.shown?null:h("p",{className:"err",style:"margin:0 0 8px"},`Le texte « ${x.text} » affiche une autre shasse.`),
+      h("div",{className:"two"},h("button",{className:"stop",onclick:()=>act(x.id,"toggle")},"Arrêter"),
+        h("button",{className:"shiny",title:"Arrête la shasse et montre la console qui a le shiny",onclick:()=>shinyGo(x)},"✨ Shiny"))))}
+/* --- mise à jour --- */
+let mErr="",mBusy=false,mHide="";try{mHide=localStorage.getItem("maj")||""}catch{}
+function majBox(){const m=S.maj;if(!m?.next||m.ready!=m.next&&mHide==m.next)return null;const re=()=>{sig="";tick()};
+  if(m.ready==m.next)return h("section",{className:"mbox",role:"status"},h("b",{},`SHOBS ${m.next} est prêt`),h("p",{},"Il s'installera au prochain démarrage d'OBS."));
+  return h("section",{className:"mbox"},h("b",{},`SHOBS ${m.next} est disponible`),(m.notes?.[UI]||m.notes?.en||[]).length?h("ul",{},(m.notes[UI]||m.notes.en).map(n=>h("li",{},raw(n)))):null,mErr?h("p",{className:"err",role:"alert"},mErr):null,
+    h("div",{className:"bar",style:"margin:8px 0 0"},h("button",{className:"main",disabled:mBusy,onclick:async()=>{mBusy=true;mErr="";re();try{await api("/api/maj",{op:"install"})}catch(e){mErr=e.message}mBusy=false;re()}},mBusy?"Téléchargement…":"Mettre à jour"),
+      h("button",{className:"link",disabled:mBusy,onclick:()=>{mHide=m.next;try{localStorage.setItem("maj",m.next)}catch{}re()}},"Ignorer cette version")))}
+/* --- shiny : mettre une console en vedette --- */
+let sh=null,scn=null,shErr="",shBusy=false; // sh : shasse pour laquelle on choisit la console
+const ved=b=>api("/api/vedette",b);
+async function shinyGo(x){shErr="";if(x.active)await act(x.id,"toggle"); // on arrête de compter tout de suite
+  if(!scn)scn=await api("/api/scenes").catch(()=>[]);
+  if(x.scene&&x.consoles.length==1)return montrer(x,x.consoles[0].source);
+  sh=x.id;sig="";await tick();scrollTo(0,0)}
+async function montrer(x,source){if(shBusy)return;shBusy=true;shErr="";try{await ved({op:"show",hunt:x.id,source});sh=null}catch(e){shErr=e.message;sh=x.id}shBusy=false;sig="";tick()}
+const shClose=async()=>{const x=S.hunts.find(y=>y.id==sh);if(x&&!x.active)await act(x.id,"toggle");sh=null;shErr="";sig="";tick()};
+function shinyBox(){
+  const v=S.ved,x=S.hunts.find(y=>y.id==(sh||v?.hunt));if(!x)return v?h("section",{className:"shbox"},h("button",{className:"wide",onclick:()=>ved({op:"end"}).then(tick)},v.from?`Revenir à « ${v.from} »`:"Fermer")):null;
+  const live=v&&!sh;
+  return h("section",{className:"shbox"},h("div",{style:"display:flex;align-items:center;gap:8px;margin-bottom:8px"},h("b",{style:"flex:1"},live?`✨ ${v.source} à l'écran`:"✨ Quelle console a le shiny ?"),live?null:h("button",{title:"Relance la shasse",onclick:shClose},"Annuler")),
+    h("div",{className:"cons"},x.consoles.map(c=>{const im=h("img",{alt:"","data-shot":c.source});
+      return h("button",{"aria-pressed":!!live&&v.source==c.source,disabled:!x.scene,onclick:()=>montrer(x,c.source)},im,h("span",{},raw(c.source)))})),
+    x.consoles.length?null:h("p",{className:"mut",style:"margin:0 0 8px"},"Cette shasse n'a pas de console."),
+    h("label",{htmlFor:"scn"},"Scène à afficher"),h("select",{id:"scn",onchange:e=>e.target.value&&ved({op:"scene",hunt:x.id,scene:e.target.value}).then(()=>{sig="";tick()})},x.scene?null:h("option",{value:""},"Choisir la scène à une console…"),[...new Set([x.scene,...(scn||[])])].filter(Boolean).map(s=>h("option",{value:s,selected:s==x.scene},raw(s)))),
+    shErr?h("p",{className:"err",role:"alert",style:"margin:8px 0 0"},shErr):null,
+    live?h("div",{style:"display:grid;gap:6px;margin-top:10px"},h("span",{className:"mut",style:"font-size:12px"},"Shasse arrêtée, compteur gardé."),
+        h("button",{onclick:()=>ved({op:"end"}).then(()=>{sig="";tick()},e=>{shErr=e.message;sig="";tick()})},v.from?`Revenir à « ${v.from} »`:"Terminer")):null)}
+// images en direct tant que le choix est affiché
+(async function shots(){for(;;){for(const i of document.querySelectorAll("[data-shot]")){try{const r=await api("/api/shot",{source:i.dataset.shot});i.src="/shot/"+r.id}catch{i.style.visibility="hidden"}}await new Promise(f=>setTimeout(f,S?.ved&&!sh?3000:700))}})();
+const openEd=id=>location.href="/editeur#"+id;
+const spriteOf=x=>x.elements?.find(e=>e.type=="sprite")?.src;
+/* ---------- Édition ---------- */
+async function edit(x,g=""){
+  ed=x?structuredClone(x):{id:"",name:"",color:COLORS[Math.random()*6|0],count:0,step:1,method:"Murder",pause:4,consoles:[{source:"",img:"",threshold:88}],text:"",file:"",group:g,zone:"",odds:(jeu(S.groups.find(y=>y.id==g)?.game)?.[1]??5)>5?4096:8192};
+  ed.count0=ed.count;ed.readFile=false;ed.pick=null;ed.over=true;ed.like=x?"":(S?.hunts.findLast(y=>y.elements?.length)?.id||"");await catalogue().catch(()=>{});
+  try{srcs=await api("/api/sources");ed.err=""}catch(e){ed.err="Les sources ne se chargent pas : "+e.message}
+  view="edit";drawEdit();scrollTo(0,0);palette(ed,spriteOf(ed))}
+const back=()=>{view="list";sig="";tick()};
+function sel(val,groups,on,id,empty){
+  const known=groups.flatMap(g=>g[1]);
+  return h("select",{id,onchange:e=>on(e.target.value)},h("option",{value:""},empty),
+    val&&!known.includes(val)?h("option",{value:val,selected:true},val+" (hors liste)"):null,
+    groups.filter(g=>g[1].length).map(g=>h("optgroup",{label:g[0]},g[1].map(n=>h("option",{value:n,selected:n==val},raw(n))))))}
+function drawEdit(){
+  const e=ed,f=(l,id,...k)=>h("div",{className:"f"},h("label",{htmlFor:id},l),...k);
+  const inp=(id,key,p={})=>h("input",{id,value:e[key],oninput:v=>e[key]=v.target.value,...p});
+  const custom=!(e.method in METHODS);
+  $app.replaceChildren(...[
+    h("div",{className:"bar"},h("button",{className:"link",onclick:back},"← Retour"),h("h1",{},e.id?"Modifier la shasse":"Nouvelle shasse")),
+    f("Nom","nm",inp("nm","name",{maxLength:60,placeholder:"Ex. Gruikui, Forêt d'Empoigne"})),
+    h("details",{className:"pk",open:!!e.po,ontoggle:v=>e.po=v.target.open},h("summary",{},(v=>v?[h("img",{className:"mini",src:url(v),alt:""}),"Pokémon : "+nomDe(lireSprite(v).id)]:["Choisir le Pokémon"])(e.pick?.src||spriteOf(e)).flat()),
+      choixSprite(e.pick?.src||spriteOf(e),p=>{if(!e.name||e.name==e.auto){e.name=e.auto=p.name}if(!e.id&&!e.odds0){const g=CAT.packs.find(y=>y.id==lireSprite(p.src).pack)?.gen;e.odds=g>5?4096:8192}e.pick=p;e.po=false;drawEdit();e.wait=palette(e,p.src,true)},jeu(S.groups.find(g=>g.id==e.group)?.game)?.[2])),
+    e.id?h("button",{style:"margin-bottom:14px",onclick:()=>openEd(e.id)},"Régler l'overlay de cette shasse"):f("Sources à créer dans OBS","ov",h("select",{id:"ov",onchange:v=>{e.over=v.target.value!="non";e.like=v.target.value}},
+      h("option",{value:"",selected:e.over&&!e.like},"Pokémon, socle et compteur"),(S?.hunts||[]).filter(y=>y.elements?.length).map(y=>h("option",{value:y.id,selected:e.over&&y.id==e.like},"Réutiliser celles de « "+y.name+" »")),h("option",{value:"non",selected:!e.over},"Rien"))),
+    S.groups.length?f("Groupe","gr",h("select",{id:"gr",onchange:v=>e.group=v.target.value},h("option",{value:""},"Aucun"),S.groups.map(g=>h("option",{value:g.id,selected:g.id==e.group},raw(g.name))))):null,
+    h("div",{className:"f"},h("div",{className:"lab"},"Couleur"),h("div",{className:"cols"},(e.cols||COLORS).map((c,i)=>h("button",{type:"button",style:"--c:"+c,"aria-label":"Couleur "+(i+1),"aria-pressed":c==e.color,onclick:()=>{e.color=c;e.colT=1;drawEdit()}}))),h("div",{style:"margin-top:8px"},couleur("co",/^#[0-9a-f]{6}$/i.test(e.color)?e.color:COLORS[0],c=>{e.color=c;e.colT=1},()=>{}))),
+    h("h2",{},"Consoles"),
+    e.consoles.length>1?h("p",{className:"mut",style:"margin:0 0 8px"},"Toutes ces consoles comptent ensemble. Pour un compteur séparé, crée une autre shasse."):null,
+    ...e.consoles.map((c,i)=>h("div",{className:"con"},
+      h("label",{htmlFor:"s"+i},"Source OBS"),
+      sel(c.source,srcs.video,v=>{c.source=v;drawEdit()},"s"+i,"Choisir…"),
+      h("div",{className:"cap"},c.img?h("img",{src:"/img/"+c.img,alt:"Image à détecter"}):null,
+        h("button",{className:c.img?"":"main",disabled:!c.source,onclick:()=>capture(c)},c.img?"Refaire l'image":"Capturer l'image à détecter")),
+      c.warn?h("p",{className:"err",style:"margin:0 0 8px"},c.warn):null,
+      c.img?[h("label",{htmlFor:"th"+i},"Seuil : ",h("span",{id:"tv"+i},c.threshold+PC)),
+        h("input",{type:"range",id:"th"+i,min:50,max:99,value:c.threshold,oninput:v=>{c.threshold=+v.target.value;document.getElementById("tv"+i).textContent=c.threshold+PC}})]:null,
+      h("button",{className:"link",onclick:()=>{e.consoles.splice(i,1);drawEdit()}},"Retirer cette console"))),
+    h("button",{style:"margin-bottom:14px",onclick:()=>{const l=e.consoles.at(-1);e.consoles.push(l?.img?{...l,source:"",warn:""}:{source:"",img:"",threshold:88});drawEdit()}},"Ajouter une console"),
+    h("div",{className:"two"},
+      f("Méthode","me",h("select",{id:"me",onchange:v=>{e.method=v.target.value;if(METHODS[e.method])e.pause=METHODS[e.method];drawEdit()}},
+        [...Object.keys(METHODS),"Personnalisé"].map(m=>h("option",{value:m,selected:m==e.method||(custom&&m=="Personnalisé")},m+(METHODS[m]?` (${METHODS[m]} s)`:""))))),
+      f("Incrément","st",inp("st","step",{type:"number",min:1,max:1000}))),
+    custom?f("Pause après une rencontre (secondes)","pa",inp("pa","pause",{type:"number",min:0,max:600,step:.5})):null,
+    f("Taux shiny","od",h("select",{id:"od",onchange:v=>{e.odds0=1;e.odds=v.target.value==""?(e.odds||1)+.5:+v.target.value;drawEdit()}},ODDS.map(([n,l])=>h("option",{value:n,selected:n==(e.odds||0)},l)),h("option",{value:"",selected:!ODDS.some(o=>o[0]==(e.odds||0))},"Personnalisé…")),
+      ODDS.some(o=>o[0]==(e.odds||0))?null:h("div",{className:"chk"},"1 chance sur",h("input",{type:"number",min:1,max:10000000,style:"flex:1","aria-label":"1 chance sur",value:Math.floor(e.odds),oninput:v=>e.odds=+v.target.value||0}))),
+    f("Zone de rencontres","zo",h("select",{id:"zo",onchange:v=>e.zone=v.target.value},h("option",{value:""},S.zones.length?"Aucune":"Aucune (crée-la dans Encounter Slots)"),S.zones.map(([i,n])=>h("option",{value:i,selected:i==e.zone},raw(n))))),
+    f("Compteur","ct",inp("ct","count",{type:"number",min:0})),
+    f("Texte OBS à mettre à jour","tx",sel(e.text,[["Sources texte",srcs.texts]],v=>e.text=v,"tx","Aucun")),
+    h("details",{open:!!e.file},h("summary",{},"Utiliser un fichier compteur existant"),
+      f("Chemin du .txt","fi",inp("fi","file",{placeholder:"C:\\…\\compteur.txt"}),
+        h("label",{className:"chk"},h("input",{type:"checkbox",checked:e.readFile,onchange:v=>e.readFile=v.target.checked}),"Reprendre le nombre qu'il contient")),
+      e.path?h("p",{className:"mut",style:"overflow-wrap:anywhere;margin:0"},"Fichier actuel : "+e.path):null),
+    h("p",{className:"err",id:"er",role:"alert"},e.err||""),
+    h("div",{className:"bar"},h("button",{className:"main sp",onclick:()=>save(false)},"Enregistrer"),e.active?null:h("button",{className:"sp",onclick:()=>save(true)},"Enregistrer et lancer")),
+    e.id?h("div",{className:"bar"},h("button",{className:"link",onclick:()=>act(e.id,"up").then(back)},"Monter"),h("button",{className:"link",onclick:()=>act(e.id,"duplicate").then(back)},"Dupliquer"),h("span",{className:"sp"}),
+      h("button",{className:"link danger",onclick:v=>{if(v.target.dataset.ok)act(e.id,"delete").then(back);else{v.target.dataset.ok=1;v.target.textContent=T("Confirmer la suppression")}}},"Supprimer")):null
+  ].filter(Boolean))}
+// couleurs proposées d'après le sprite ; un nouveau Pokémon en tire une au hasard, sauf couleur choisie à la main
+async function palette(e,src,draw){if(!src)return;try{const l=await couleursDe(src),old=e.cols||COLORS;if(!l.length)return;
+  if(draw&&!e.colT&&(!e.id||old.includes(e.color)||COLORS.includes(e.color)))e.color=tirer(l);e.cols=l.map(x=>x.c);if(view=="edit"&&ed==e)drawEdit()}catch{}}
+let repeint=false; // une seule fois : les anciennes couleurs par défaut prennent celles du sprite
+async function repeindre(){if(repeint||!S)return;repeint=true;for(const x of S.hunts){const s=spriteOf(x);if(!s||!COLORS.includes(x.color))continue;
+  try{const c=tirer(await couleursDe(s));if(c)await api("/api/action",{id:x.id,op:"color",value:parseInt(c.slice(1),16)})}catch{}}}
+async function save(run){
+  await ed.wait;const e=ed,cur=S?.hunts.find(x=>x.id==e.id);
+  // si le compteur n'a pas été touché ici, on garde la valeur en direct
+  const count=cur&&+e.count==e.count0?cur.count:Math.floor(+e.count)||0;
+  try{const r=await api("/api/hunt",{hunt:{id:e.id,name:e.name,color:e.color,count,step:Math.floor(+e.step)||0,method:e.method,pause:+e.pause||0,text:e.text,file:e.file,group:e.group||"",zone:e.zone||"",odds:Math.floor(e.odds||0),
+      consoles:e.consoles.filter(c=>c.source||c.img).map(({warn,...c})=>c)},readFile:e.readFile,
+      sprite:e.id?e.pick:e.over?{src:"",...e.pick,like:e.like}:null});
+    if(!e.id&&e.over)try{await api("/api/obs-overlay",{id:r.id})}catch(x){e.id=r.id;throw Error("Shasse enregistrée, mais les sources n'ont pas pu être créées dans OBS : "+x.message)}
+    if(run)await act(r.id,"toggle");back()}
+  catch(x){e.err=x.message;const p=document.getElementById("er");p.textContent=x.message;p.scrollIntoView({block:"center"})}}
+
+/* ---------- Capture ---------- */
+function capture(c){
+  view="cap";cap={c,shots:[],i:0,frozen:false,z:null};
+  const img=h("img",{alt:"",draggable:false}),zone=h("div",{id:"zone",hidden:true}),stage=h("div",{id:"stage"},img,zone),
+    msg=h("p",{},"Va jusqu'à l'image qui apparaît à chaque rencontre, puis fige. Tu pourras revenir quelques secondes en arrière."),
+    er=h("p",{className:"err",role:"alert"}),
+    range=h("input",{type:"range",min:0,"aria-label":"Moment"}),slide=h("div",{className:"f",hidden:true},h("div",{className:"lab"},"Moment (glisse pour revenir en arrière)"),range),
+    fz=h("button",{className:"main sp"},"Figer"),ok=h("button",{className:"main sp",hidden:true,disabled:true},"Utiliser cette zone");
+  const k=cap,show=()=>{img.src="/shot/"+k.shots[k.i]};
+  fz.onclick=()=>{k.frozen=!k.frozen;
+    if(k.frozen){if(!k.shots.length){k.frozen=false;return}
+      k.i=k.shots.length-1;range.max=k.i;range.value=k.i;show()}
+    else{k.shots=[];k.z=null;zone.hidden=true;ok.disabled=true;loop()}
+    slide.hidden=ok.hidden=!k.frozen;stage.className=k.frozen?"z":"";fz.textContent=T(k.frozen?"Reprendre le direct":"Figer");fz.className=k.frozen?"":"main sp";
+    msg.textContent=T(k.frozen?"Encadre un détail toujours identique (cadre des PV, menu Attaque…), sans le Pokémon ni le décor.":"Va jusqu'à l'image de la rencontre, puis fige.")};
+  range.oninput=()=>{k.i=+range.value;show()};
+  const pos=e=>{const r=stage.getBoundingClientRect(),q=img.naturalWidth/r.width;return[Math.max(0,Math.min(r.width,e.clientX-r.left)),Math.max(0,Math.min(r.height,e.clientY-r.top)),q]};
+  let a=null;
+  stage.onpointerdown=e=>{if(!k.frozen)return;stage.setPointerCapture(e.pointerId);a=pos(e)};
+  stage.onpointermove=e=>{if(!a)return;const b=pos(e),x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),w=Math.abs(a[0]-b[0]),t=Math.abs(a[1]-b[1]),q=b[2];
+    zone.hidden=false;zone.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${t}px`;
+    k.z=[x*q,y*q,w*q,t*q].map(Math.round);ok.disabled=k.z[2]<12||k.z[3]<12};
+  stage.onpointerup=()=>a=null;
+  ok.onclick=async()=>{try{const[x,y,w,t]=k.z,r=await api("/api/capture",{shot:k.shots[k.i],x,y,w,h:t});Object.assign(k.c,r);cap=null;view="edit";drawEdit()}catch(e){er.textContent=e.message}};
+  async function loop(){
+    while(cap==k&&!k.frozen){const t=Date.now();
+      try{const r=await api("/api/shot",{source:c.source});if(cap!=k||k.frozen)break;
+        k.shots.push(r.id);if(k.shots.length>50)k.shots.shift();k.i=k.shots.length-1;show();er.textContent=""}
+      catch(e){er.textContent=T("Pas d'image : ")+e.message}
+      await new Promise(f=>setTimeout(f,Math.max(40,200-(Date.now()-t))))}}
+  $app.replaceChildren(h("div",{className:"bar"},h("button",{className:"link",onclick:()=>{cap=null;view="edit";drawEdit()}},"← Retour"),h("h1",{},raw(c.source))),msg,stage,h("p"),slide,h("div",{className:"bar"},fz,ok),er);
+  scrollTo(0,0);loop()}
+
+(async function run(){for(;;){await tick();await new Promise(f=>setTimeout(f,document.hidden?2000:S?.hunts.some(x=>x.active)?400:800))}})();
+</script></body></html>
