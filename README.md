@@ -2,6 +2,8 @@
 
 # SHOBS
 
+*This software is vibe coded.*
+
 A shiny hunting dock for OBS on Windows. It detects encounters on one or more consoles, keeps the counters, and shows the Pokémon, its battle base and your statistics in your scenes. Available in English and French.
 
 ## Install
