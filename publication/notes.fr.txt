@@ -1,1 +1,5 @@
-Première version publique
+Les réglages d'une shasse sont rangés en quatre parties : Infos, Compteur, Encounter Slots, Consoles
+Encounter Slots est maintenant dans les réglages de chaque shasse
+Crée tes propres lieux, avec les Pokémon et les taux de ton choix
+Les textes peuvent être affichés en majuscules
+Crédits mis à jour

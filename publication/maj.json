@@ -1,16 +1,16 @@
 {
   "files": {
     "LISEZMOI.txt": {
-      "sha256": "f41f4999b2d7f44ba0026a80f1376f60959ac5005b5752ff05eac3ce8c552557",
-      "size": 6292
+      "sha256": "a8c09c0f014a65319848ffcfeee717b0557f8b873cc3482dabf1d536bdb00bc7",
+      "size": 6499
     },
     "README.txt": {
-      "sha256": "d65db61a6dd0ab6d088fdaacdf3961138f0f6bb115eb6d6f3395b3fd35d1e703",
-      "size": 4550
+      "sha256": "999434088ea080fcd44bb6f8cad051a6cd5ff145ae027a68f4a346d282a7b688",
+      "size": 4732
     },
     "SHOBS.exe": {
-      "sha256": "0ffb82d0e92e6981640c29a9351a87c2cdd2ad3d7bdbc35de131376d7bf9e1e4",
-      "size": 10242048
+      "sha256": "01a75744e65aaf5b7d44ff1766df913b1b8a478a29e5d0b60142534e7ed8a581",
+      "size": 10242560
     },
     "SHOBS.lua": {
       "sha256": "ab3fffcd9f933d288b9b7ac60a3d3f50be790715c347626188e7cbbfd386246a",
@@ -23,11 +23,19 @@
   },
   "notes": {
     "en": [
-      "First public version"
+      "Hunt settings are now grouped in four sections: Info, Counter, Encounter Slots, Consoles",
+      "Encounter Slots moved into each hunt's settings",
+      "Create your own locations, with any Pokémon and custom rates",
+      "Texts can be shown in all caps",
+      "Updated credits"
     ],
     "fr": [
-      "Première version publique"
+      "Les réglages d'une shasse sont rangés en quatre parties : Infos, Compteur, Encounter Slots, Consoles",
+      "Encounter Slots est maintenant dans les réglages de chaque shasse",
+      "Crée tes propres lieux, avec les Pokémon et les taux de ton choix",
+      "Les textes peuvent être affichés en majuscules",
+      "Crédits mis à jour"
     ]
   },
-  "version": "27.01a"
+  "version": "27.01b"
 }

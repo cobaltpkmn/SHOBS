@@ -60,9 +60,13 @@ details{margin-bottom:13px}summary{cursor:pointer;color:var(--mut);padding:4px 0
 .bar>button:not(.link){padding:7px 9px}
 .grp{border:1px solid var(--line);border-radius:8px;padding:5px;margin-bottom:9px}.grp .card:last-child{margin-bottom:0}.gh{display:flex;align-items:center;gap:6px;padding:0 2px 4px 5px}.gh .name{font-weight:600}.gh button:not(.name){padding:5px 9px;min-height:30px}
 .gs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 9px}.gf{display:flex;gap:6px;width:100%}
+.sec{background:#22252d;border:1px solid var(--line);border-radius:8px;margin-bottom:9px}.sec>summary{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:0;color:var(--fg);font-weight:700;list-style:none;text-transform:uppercase;font-size:13px}.sec>summary::-webkit-details-marker{display:none}.sec>summary::before{content:"▸";color:var(--mut)}.sec[open]>summary::before{content:"▾"}.sec>summary span{flex:1;text-align:right;font-weight:400;color:var(--mut);text-transform:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sec>div{padding:4px 10px 2px}.sec .con{background:var(--card)}
+.sl{display:flex;align-items:center;gap:8px;padding:3px 0}.sl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sl input{width:74px}.ic{width:40px;height:30px;object-fit:contain;image-rendering:pixelated}.con .ic{max-width:none;background:none}.pv{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 10px}.pv span{display:flex;align-items:center;gap:2px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;width:calc(100vw - 16px);max-width:680px;padding:12px}dialog::backdrop{background:#000a}dialog .grid{max-height:56vh}
 .empty{padding:26px 10px;text-align:center}
-</style></head><body><main id="app"></main>
+</style></head><body><main id="app"></main><dialog id="dlg"></dialog>
 <script src="/i18n.js"></script><script src="/commun.js"></script>
+<script src="/slots.js"></script>
 <script>
 const COLORS=["#4fd98a","#ff9f2e","#45b9f2","#ff8fb8","#b79cf5","#e6d04a"];
 const ODDS=[[0,"Non renseigné"],[8192,"1/8192 (générations 2 à 5)"],[4096,"1/4096 (génération 6 et +)"],[2731,"1/2731 (Noir 2 / Blanc 2, charme)"],[1638,"1/1638 (Masuda, génération 4)"],[1365,"1/1365 (Masuda gén. 5, ou charme gén. 6 et +)"],[1024,"1/1024 (Masuda et charme, Noir 2 / Blanc 2)"],[683,"1/683 (Masuda, génération 6 et +)"],[512,"1/512 (Masuda et charme, génération 6 et +)"]];
@@ -195,6 +199,8 @@ async function edit(x,g=""){
   ed=x?structuredClone(x):{id:"",name:"",color:COLORS[Math.random()*6|0],count:0,step:1,method:"Murder",pause:4,consoles:[{source:"",img:"",threshold:88}],text:"",file:"",group:g,zone:"",odds:(jeu(S.groups.find(y=>y.id==g)?.game)?.[1]??5)>5?4096:8192};
   ed.count0=ed.count;ed.readFile=false;ed.pick=null;ed.over=true;ed.like=x?"":(S?.hunts.findLast(y=>y.elements?.length)?.id||"");await catalogue().catch(()=>{});
   try{srcs=await api("/api/sources");ed.err=""}catch(e){ed.err="Les sources ne se chargent pas : "+e.message}
+  try{const D=await api("/api/zones");ed.zones=D.zones}catch{ed.zones=[]}const zz=ed.zones.find(y=>y.id==ed.zone);ed.z=zz?structuredClone(zz):null;
+  if(!R&&SEC.slots)await rencontres().catch(()=>{});if(!x)Object.assign(SEC,{infos:1,consoles:1});jeuDe(ed);
   view="edit";drawEdit();scrollTo(0,0);palette(ed,spriteOf(ed))}
 const back=()=>{view="list";sig="";tick()};
 function sel(val,groups,on,id,empty){
@@ -202,20 +208,47 @@ function sel(val,groups,on,id,empty){
   return h("select",{id,onchange:e=>on(e.target.value)},h("option",{value:""},empty),
     val&&!known.includes(val)?h("option",{value:val,selected:true},val+" (hors liste)"):null,
     groups.filter(g=>g[1].length).map(g=>h("optgroup",{label:g[0]},g[1].map(n=>h("option",{value:n,selected:n==val},raw(n))))))}
+let SEC={infos:1,compteur:0,slots:0,consoles:1};try{Object.assign(SEC,JSON.parse(localStorage.getItem("sections")||"{}"))}catch{}
+// crée l'encart de la zone s'il n'existe pas, puis sa source dans la scène affichée
+// propose le jeu du groupe, sinon le dernier utilisé
+function jeuDe(e){if(!R)return;const k=R.games.findIndex(y=>y[0]==S.groups.find(y=>y.id==e.group)?.game);if(k>=0&&k!=imp.g)Object.assign(imp,{g:k,l:null,t:0,cond:{}});else if(imp.g==null)try{const v=localStorage.getItem("jeu");if(v)imp.g=+v}catch{}}
+async function montrerZone(){const id=ed.id;if(!await save(false,true))return;const say=t=>{const p=document.getElementById("er");p.textContent=T(t);p.scrollIntoView({block:"center"})};
+  try{const o=await api("/api/overlay?tout"),x=o.hunts.find(y=>y.id==id);let z=x.elements.find(y=>y.type=="zone");
+    if(!z){z={id:uid(),slot:uid(),type:"zone",x:Math.round(o.w*.2),y:Math.round(o.h*.95),scale:2,opacity:1,font:"Arial",bold:true,size:30,color:"#ffffff",lineCol:"#1d1f26",bg:"#10131a",bgOp:.5,pad:18,cols:2,pack:"icones-7"};await api("/api/elements",{id,elements:[...x.elements,z],keep:x.keep||!x.elements.length})}
+    const r=await api("/api/obs-overlay",{id,slot:z.slot});say(r.message);document.getElementById("er").className="mut"}catch(x){say(x.message)}}
+const uid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");
 function drawEdit(){
   const e=ed,f=(l,id,...k)=>h("div",{className:"f"},h("label",{htmlFor:id},l),...k);
   const inp=(id,key,p={})=>h("input",{id,value:e[key],oninput:v=>e[key]=v.target.value,...p});
   const custom=!(e.method in METHODS);
+  const sec=(k,t,info,...c)=>h("details",{className:"sec",id:"sec-"+k,open:!!SEC[k],ontoggle:v=>{SEC[k]=v.target.open?1:0;try{localStorage.setItem("sections",JSON.stringify(SEC))}catch{}if(k=="slots"&&v.target.open&&!R)rencontres().then(()=>{jeuDe(e);if(ed==e&&view=="edit")drawEdit()},()=>{})}},h("summary",{},t,h("span",{},raw(info))),h("div",{},...c.flat().filter(Boolean)));
   $app.replaceChildren(...[
     h("div",{className:"bar"},h("button",{className:"link",onclick:back},"← Retour"),h("h1",{},e.id?"Modifier la shasse":"Nouvelle shasse")),
+    sec("infos","Infos",e.name,
     f("Nom","nm",inp("nm","name",{maxLength:60,placeholder:"Ex. Gruikui, Forêt d'Empoigne"})),
     h("details",{className:"pk",open:!!e.po,ontoggle:v=>e.po=v.target.open},h("summary",{},(v=>v?[h("img",{className:"mini",src:url(v),alt:""}),"Pokémon : "+nomDe(lireSprite(v).id)]:["Choisir le Pokémon"])(e.pick?.src||spriteOf(e)).flat()),
       choixSprite(e.pick?.src||spriteOf(e),p=>{if(!e.name||e.name==e.auto){e.name=e.auto=p.name}if(!e.id&&!e.odds0){const g=CAT.packs.find(y=>y.id==lireSprite(p.src).pack)?.gen;e.odds=g>5?4096:8192}e.pick=p;e.po=false;drawEdit();e.wait=palette(e,p.src,true)},jeu(S.groups.find(g=>g.id==e.group)?.game)?.[2])),
     e.id?h("button",{style:"margin-bottom:14px",onclick:()=>openEd(e.id)},"Régler l'overlay de cette shasse"):f("Sources à créer dans OBS","ov",h("select",{id:"ov",onchange:v=>{e.over=v.target.value!="non";e.like=v.target.value}},
       h("option",{value:"",selected:e.over&&!e.like},"Pokémon, socle et compteur"),(S?.hunts||[]).filter(y=>y.elements?.length).map(y=>h("option",{value:y.id,selected:e.over&&y.id==e.like},"Réutiliser celles de « "+y.name+" »")),h("option",{value:"non",selected:!e.over},"Rien"))),
     S.groups.length?f("Groupe","gr",h("select",{id:"gr",onchange:v=>e.group=v.target.value},h("option",{value:""},"Aucun"),S.groups.map(g=>h("option",{value:g.id,selected:g.id==e.group},raw(g.name))))):null,
-    h("div",{className:"f"},h("div",{className:"lab"},"Couleur"),h("div",{className:"cols"},(e.cols||COLORS).map((c,i)=>h("button",{type:"button",style:"--c:"+c,"aria-label":"Couleur "+(i+1),"aria-pressed":c==e.color,onclick:()=>{e.color=c;e.colT=1;drawEdit()}}))),h("div",{style:"margin-top:8px"},couleur("co",/^#[0-9a-f]{6}$/i.test(e.color)?e.color:COLORS[0],c=>{e.color=c;e.colT=1},()=>{}))),
-    h("h2",{},"Consoles"),
+    h("div",{className:"f"},h("div",{className:"lab"},"Couleur"),h("div",{className:"cols"},(e.cols||COLORS).map((c,i)=>h("button",{type:"button",style:"--c:"+c,"aria-label":"Couleur "+(i+1),"aria-pressed":c==e.color,onclick:()=>{e.color=c;e.colT=1;drawEdit()}}))),h("div",{style:"margin-top:8px"},couleur("co",/^#[0-9a-f]{6}$/i.test(e.color)?e.color:COLORS[0],c=>{e.color=c;e.colT=1},()=>{})))),
+    sec("compteur","Compteur",(+e.count||0).toLocaleString(LOC)+" · +"+e.step,
+    h("div",{className:"two"},f("Compteur","ct",inp("ct","count",{type:"number",min:0})),
+      f("Incrément","st",inp("st","step",{type:"number",min:1,max:1000}))),
+    f("Texte OBS à mettre à jour","tx",sel(e.text,[["Sources texte",srcs.texts]],v=>e.text=v,"tx","Aucun")),
+    h("details",{open:!!e.file},h("summary",{},"Utiliser un fichier compteur existant"),
+      f("Chemin du .txt","fi",inp("fi","file",{placeholder:"C:\\…\\compteur.txt"}),
+        h("label",{className:"chk"},h("input",{type:"checkbox",checked:e.readFile,onchange:v=>e.readFile=v.target.checked}),"Reprendre le nombre qu'il contient")),
+      e.path?h("p",{className:"mut",style:"overflow-wrap:anywhere;margin:0"},"Fichier actuel : "+e.path):null)),
+    sec("slots","Encounter Slots",[e.odds?"1/"+Math.floor(e.odds):"",e.z?.name].filter(Boolean).join(" · "),
+    h("div",{className:"two"},f("Taux shiny","od",h("select",{id:"od",onchange:v=>{e.odds0=1;e.odds=v.target.value==""?(e.odds||1)+.5:+v.target.value;drawEdit()}},ODDS.map(([n,l])=>h("option",{value:n,selected:n==(e.odds||0)},l)),h("option",{value:"",selected:!ODDS.some(o=>o[0]==(e.odds||0))},"Personnalisé…")),
+      ODDS.some(o=>o[0]==(e.odds||0))?null:h("div",{className:"chk"},"1 chance sur",h("input",{type:"number",min:1,max:10000000,style:"flex:1","aria-label":"1 chance sur",value:Math.floor(e.odds),oninput:v=>e.odds=+v.target.value||0}))),
+      f("Méthode","me",h("select",{id:"me",onchange:v=>{e.method=v.target.value;if(METHODS[e.method])e.pause=METHODS[e.method];drawEdit()}},
+        [...Object.keys(METHODS),"Personnalisé"].map(m=>h("option",{value:m,selected:m==e.method||(custom&&m=="Personnalisé")},m+(METHODS[m]?` (${METHODS[m]} s)`:"")))))),
+    custom?f("Pause après une rencontre (secondes)","pa",inp("pa","pause",{type:"number",min:0,max:600,step:.5})):null,
+    slotsPanel(e,drawEdit,id=>id?S.hunts.filter(y=>y.zone==id&&y.id!=e.id).map(y=>y.name):[]),
+    e.id&&e.z?h("button",{className:"wide",style:"margin-bottom:12px",onclick:montrerZone},"Enregistrer et afficher la zone dans OBS"):null),
+    sec("consoles","Consoles",e.consoles.map(c=>c.source).filter(Boolean).join(", "),
     e.consoles.length>1?h("p",{className:"mut",style:"margin:0 0 8px"},"Toutes ces consoles comptent ensemble. Pour un compteur séparé, crée une autre shasse."):null,
     ...e.consoles.map((c,i)=>h("div",{className:"con"},
       h("label",{htmlFor:"s"+i},"Source OBS"),
@@ -226,21 +259,7 @@ function drawEdit(){
       c.img?[h("label",{htmlFor:"th"+i},"Seuil : ",h("span",{id:"tv"+i},c.threshold+PC)),
         h("input",{type:"range",id:"th"+i,min:50,max:99,value:c.threshold,oninput:v=>{c.threshold=+v.target.value;document.getElementById("tv"+i).textContent=c.threshold+PC}})]:null,
       h("button",{className:"link",onclick:()=>{e.consoles.splice(i,1);drawEdit()}},"Retirer cette console"))),
-    h("button",{style:"margin-bottom:14px",onclick:()=>{const l=e.consoles.at(-1);e.consoles.push(l?.img?{...l,source:"",warn:""}:{source:"",img:"",threshold:88});drawEdit()}},"Ajouter une console"),
-    h("div",{className:"two"},
-      f("Méthode","me",h("select",{id:"me",onchange:v=>{e.method=v.target.value;if(METHODS[e.method])e.pause=METHODS[e.method];drawEdit()}},
-        [...Object.keys(METHODS),"Personnalisé"].map(m=>h("option",{value:m,selected:m==e.method||(custom&&m=="Personnalisé")},m+(METHODS[m]?` (${METHODS[m]} s)`:""))))),
-      f("Incrément","st",inp("st","step",{type:"number",min:1,max:1000}))),
-    custom?f("Pause après une rencontre (secondes)","pa",inp("pa","pause",{type:"number",min:0,max:600,step:.5})):null,
-    f("Taux shiny","od",h("select",{id:"od",onchange:v=>{e.odds0=1;e.odds=v.target.value==""?(e.odds||1)+.5:+v.target.value;drawEdit()}},ODDS.map(([n,l])=>h("option",{value:n,selected:n==(e.odds||0)},l)),h("option",{value:"",selected:!ODDS.some(o=>o[0]==(e.odds||0))},"Personnalisé…")),
-      ODDS.some(o=>o[0]==(e.odds||0))?null:h("div",{className:"chk"},"1 chance sur",h("input",{type:"number",min:1,max:10000000,style:"flex:1","aria-label":"1 chance sur",value:Math.floor(e.odds),oninput:v=>e.odds=+v.target.value||0}))),
-    f("Zone de rencontres","zo",h("select",{id:"zo",onchange:v=>e.zone=v.target.value},h("option",{value:""},S.zones.length?"Aucune":"Aucune (crée-la dans Encounter Slots)"),S.zones.map(([i,n])=>h("option",{value:i,selected:i==e.zone},raw(n))))),
-    f("Compteur","ct",inp("ct","count",{type:"number",min:0})),
-    f("Texte OBS à mettre à jour","tx",sel(e.text,[["Sources texte",srcs.texts]],v=>e.text=v,"tx","Aucun")),
-    h("details",{open:!!e.file},h("summary",{},"Utiliser un fichier compteur existant"),
-      f("Chemin du .txt","fi",inp("fi","file",{placeholder:"C:\\…\\compteur.txt"}),
-        h("label",{className:"chk"},h("input",{type:"checkbox",checked:e.readFile,onchange:v=>e.readFile=v.target.checked}),"Reprendre le nombre qu'il contient")),
-      e.path?h("p",{className:"mut",style:"overflow-wrap:anywhere;margin:0"},"Fichier actuel : "+e.path):null),
+    h("button",{style:"margin-bottom:14px",onclick:()=>{const l=e.consoles.at(-1);e.consoles.push(l?.img?{...l,source:"",warn:""}:{source:"",img:"",threshold:88});drawEdit()}},"Ajouter une console")),
     h("p",{className:"err",id:"er",role:"alert"},e.err||""),
     h("div",{className:"bar"},h("button",{className:"main sp",onclick:()=>save(false)},"Enregistrer"),e.active?null:h("button",{className:"sp",onclick:()=>save(true)},"Enregistrer et lancer")),
     e.id?h("div",{className:"bar"},h("button",{className:"link",onclick:()=>act(e.id,"up").then(back)},"Monter"),h("button",{className:"link",onclick:()=>act(e.id,"duplicate").then(back)},"Dupliquer"),h("span",{className:"sp"}),
@@ -252,15 +271,16 @@ async function palette(e,src,draw){if(!src)return;try{const l=await couleursDe(s
 let repeint=false; // une seule fois : les anciennes couleurs par défaut prennent celles du sprite
 async function repeindre(){if(repeint||!S)return;repeint=true;for(const x of S.hunts){const s=spriteOf(x);if(!s||!COLORS.includes(x.color))continue;
   try{const c=tirer(await couleursDe(s));if(c)await api("/api/action",{id:x.id,op:"color",value:parseInt(c.slice(1),16)})}catch{}}}
-async function save(run){
+async function save(run,stay){
   await ed.wait;const e=ed,cur=S?.hunts.find(x=>x.id==e.id);
   // si le compteur n'a pas été touché ici, on garde la valeur en direct
   const count=cur&&+e.count==e.count0?cur.count:Math.floor(+e.count)||0;
-  try{const r=await api("/api/hunt",{hunt:{id:e.id,name:e.name,color:e.color,count,step:Math.floor(+e.step)||0,method:e.method,pause:+e.pause||0,text:e.text,file:e.file,group:e.group||"",zone:e.zone||"",odds:Math.floor(e.odds||0),
+  try{if(e.z&&(e.z.mod||!e.z.id)){const{mod,...z}=e.z;z.slots=z.slots.map(s=>({id:s.id,pct:+s.pct||0}));e.z.id=(await api("/api/zone",{op:"save",zone:z})).id;e.z.mod=0;const k=e.zones.findIndex(y=>y.id==e.z.id);k<0?e.zones.push(structuredClone(e.z)):e.zones[k]=structuredClone(e.z)}
+    e.zone=e.z?.id||"";const r=await api("/api/hunt",{hunt:{id:e.id,name:e.name,color:e.color,count,step:Math.floor(+e.step)||0,method:e.method,pause:+e.pause||0,text:e.text,file:e.file,group:e.group||"",zone:e.zone||"",odds:Math.floor(e.odds||0),
       consoles:e.consoles.filter(c=>c.source||c.img).map(({warn,...c})=>c)},readFile:e.readFile,
       sprite:e.id?e.pick:e.over?{src:"",...e.pick,like:e.like}:null});
     if(!e.id&&e.over)try{await api("/api/obs-overlay",{id:r.id})}catch(x){e.id=r.id;throw Error("Shasse enregistrée, mais les sources n'ont pas pu être créées dans OBS : "+x.message)}
-    if(run)await act(r.id,"toggle");back()}
+    if(stay){e.count0=e.count=count;e.pick=null;return true}if(run)await act(r.id,"toggle");back()}
   catch(x){e.err=x.message;const p=document.getElementById("er");p.textContent=x.message;p.scrollIntoView({block:"center"})}}
 
 /* ---------- Capture ---------- */
@@ -296,5 +316,6 @@ function capture(c){
   $app.replaceChildren(h("div",{className:"bar"},h("button",{className:"link",onclick:()=>{cap=null;view="edit";drawEdit()}},"← Retour"),h("h1",{},raw(c.source))),msg,stage,h("p"),slide,h("div",{className:"bar"},fz,ok),er);
   scrollTo(0,0);loop()}
 
+if(location.hash.startsWith("#slots=")){const i=location.hash.slice(7);history.replaceState(null,"","/");SEC.slots=1;tick().then(async()=>{const x=S?.hunts.find(y=>y.id==i);if(x){await edit(x);document.getElementById("sec-slots")?.scrollIntoView()}})}
 (async function run(){for(;;){await tick();await new Promise(f=>setTimeout(f,document.hidden?2000:S?.hunts.some(x=>x.active)?400:800))}})();
 </script></body></html>

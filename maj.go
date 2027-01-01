@@ -24,7 +24,7 @@ import (
 // l'empreinte de ses fichiers ; il est signé, et rien n'est installé si la signature ou une empreinte est fausse.
 
 var (
-	version = "27.01a"
+	version = "27.01b"
 	majBase = "https://github.com/cobaltpkmn/SHOBS/releases"
 	majKey  = "aSMxqYdDLUic+ruzMv55c4elvcf81/XqIeX/DKqeYLo="
 )

@@ -24,8 +24,8 @@ POKÉMON, BASE AND COUNTER ON SCREEN
 Choose the Pokémon in the hunt. When you save, SHOBS creates the sources
 "Sprite - Pokémon (SHOBS)", "Counter - Hunt (SHOBS)" and "Overlay - Hunt (SHOBS)" in the
 current scene. Move and resize them in the OBS preview like any other source.
-Overlay tab: add or edit Pokémon, bases, imported images and text (font, colors, outline,
-animation). Each item creates its own OBS source.
+Overlay tab: add or edit Pokémon, bases, imported images and text (font, all caps, colors,
+outline, animation). Each item creates its own OBS source.
 Next hunt: "Reuse those of..." keeps the same sources in the same place.
 
 SHINY!
@@ -49,10 +49,12 @@ COLOR
 Picked at random from the sprite's main colors. Click the hunt's name to choose another one.
 
 ENCOUNTER SLOTS
-Choose the hunt, game, location and encounter type. The percentages take into account the
+Click a hunt's name, then open "Encounter Slots". Choose the game, location and encounter
+type, then "Use this location". For your own location: Location > "Type a name...", then add
+the Pokémon and their rates. The percentages take into account the
 time of day, season, swarms, Poké Radar, radio, GBA cartridge, Repel and the abilities Static,
-Magnet Pull, Keen Eye and Intimidate. You can edit everything. "Show the area in OBS" creates
-the box on screen.
+Magnet Pull, Keen Eye and Intimidate. You can edit everything. "Save and show the area
+in OBS" creates the box on screen.
 
 DATE, TIME AND STATISTICS
 Overlay tab: "Show date and time" in one click.

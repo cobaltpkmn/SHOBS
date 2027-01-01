@@ -61,8 +61,9 @@ type Element struct {
 	DateFmt string  `json:"dateFmt,omitempty"`
 	TimeFmt string  `json:"timeFmt,omitempty"`
 	DateEn  bool    `json:"dateEn,omitempty"`
-	Cols    float64 `json:"cols,omitempty"` // zone : colonnes
-	Pack    string  `json:"pack,omitempty"` // zone : style des images
+	Upper   bool    `json:"upper,omitempty"` // tout en majuscules
+	Cols    float64 `json:"cols,omitempty"`  // zone : colonnes
+	Pack    string  `json:"pack,omitempty"`  // zone : style des images
 	NoTitle bool    `json:"noTitle,omitempty"`
 }
 

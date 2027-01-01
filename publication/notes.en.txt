@@ -1,1 +1,5 @@
-First public version
+Hunt settings are now grouped in four sections: Info, Counter, Encounter Slots, Consoles
+Encounter Slots moved into each hunt's settings
+Create your own locations, with any Pokémon and custom rates
+Texts can be shown in all caps
+Updated credits

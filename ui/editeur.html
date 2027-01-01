@@ -65,7 +65,7 @@ function head(){
       h("button",{onclick:()=>pickImage(s=>s.startsWith("perso/")?ajouterImage(s):add({type:"image",src:s,scale:pixel()},1))},"+ Décor"),
       h("button",{onclick:()=>importer(ajouterImage)},"+ Importer une image"),
       h("button",{onclick:()=>add(COUNTER)},"+ Compteur"),h("button",{onclick:()=>add({...TXT,text:UI=="fr"?"{nom}":"{name}",size:48,line:4})},"+ Texte"),
-      cur.id!="commun"&&h("button",{onclick:()=>add(STATS)},"+ Statistiques"),cur.id!="commun"&&h("button",{onclick:()=>{add(ZONE).then(()=>{if(!cur.info?.zone)say("Source créée. Choisis maintenant la zone de cette shasse dans l'onglet Encounter Slots.")})}},"+ Encounter slots")),
+      cur.id!="commun"&&h("button",{onclick:()=>add(STATS)},"+ Statistiques"),cur.id!="commun"&&h("button",{onclick:()=>{add(ZONE).then(()=>{if(!cur.info?.zone)say("Source créée. Choisis maintenant la zone de cette shasse dans ses réglages, partie Encounter Slots.")})}},"+ Encounter slots")),
     h("p",{id:"msg",role:"status",className:bad?"err":"mut",style:"margin:8px 0"},msg)].filter(Boolean))}
 function list(){
   prev=null;if(!cur)return $("list").replaceChildren();
@@ -110,7 +110,7 @@ function settings(e){
   const ins=v=>{const a=$("tx"),p=a.selectionStart??a.value.length;e.text=(a.value.slice(0,p)+v+a.value.slice(a.selectionEnd??p)).slice(0,300);push();list()};
   return h("div",{className:"set"},...[h("div",{className:"prev",id:"prev"}),
     e.type=="sprite"&&h("button",{className:"wide f",onclick:()=>pickSprite(p=>{e.src=p.src;if(e.smooth!=p.smooth){e.smooth=p.smooth;e.scale=p.scale}push();list()},e.src)},"Changer de Pokémon"),
-    z&&h("p",{className:"mut",style:"margin:0 0 10px"},"Les Pokémon et pourcentages se règlent dans l'onglet Encounter Slots."),
+    z&&h("button",{className:"wide f",onclick:async()=>{await settle();location.href="/#slots="+cur.id}},"Régler les Pokémon et leurs taux"),
     z&&h("div",{className:"two"},num("Taille du texte","size",{min:6,max:300}),num("Colonnes","cols",{min:1,max:10})),
     z&&pick("Style des images","pack",[["icones-7","Mini-icônes"],["gv-black-white-animated","Noir / Blanc animé"],["gv-black-white","Noir / Blanc"],["other-home","Pokémon HOME"]]),
     z&&h("label",{className:"chk f"},h("input",{type:"checkbox",checked:!e.noTitle,onchange:v=>{e.noTitle=!v.target.checked;show();push()}}),"Afficher le nom de la zone"),
@@ -120,7 +120,7 @@ function settings(e){
     (t||z)&&pick("Police","font",[...new Set([e.font,...lib.fonts])].filter(Boolean).map(f=>[f,f]),1),
     t&&h("div",{className:"two"},num("Taille","size",{min:6,max:800}),pick("Alignement","align",[["center","Centré"],["left","À gauche"],["right","À droite"]])),
     t&&e.text.includes("\n")&&num("Taille de la 1re ligne (%, 0 = normale)","first",{min:0,max:400,step:5}),
-    (t||z)&&chk("Gras","bold"),(t||z)&&h("div",{className:"two"},col("Couleur du haut","color"),col("Couleur du bas","color2",e.color)),
+    (t||z)&&chk("Gras","bold"),(t||z)&&chk("Tout en majuscules","upper"),(t||z)&&h("div",{className:"two"},col("Couleur du haut","color"),col("Couleur du bas","color2",e.color)),
     (t||z)&&h("div",{className:"two"},num("Marge de l'encart","pad",{min:0,max:300}),col("Fond de l'encart","bg","#10131a")),
     (t||z)&&F("Opacité du fond","bo",h("input",{id:"bo",type:"range",min:0,max:1,step:.05,value:e.bgOp||0,...live("bgOp",1)})),
     !t&&num(z?"Échelle des images":e.smooth?"Échelle":"Échelle (pixels nets : nombre entier)","scale",e.smooth?{min:.05,max:40,step:.05}:{min:1,max:40,step:1}),

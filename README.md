@@ -40,7 +40,8 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldfl
 
 ## Credits
 
-- Sprites, encounter tables and names: [PokeAPI](https://github.com/PokeAPI).
-- Battle bases: sheet ripped by Sunday-Domeko.
+- Data (encounter rates, names, Pokémon sprites): [PokeAPI](https://github.com/PokeAPI).
+- Base sprites: ripped by Sunday-Domeko.
+- Vibe coded: the code was written with Claude (Anthropic) from CobaltPkmn's requests.
 - Inspirations: Pokémon Encounter Calculator (Angeflo), Auto Shiny Counter and Encounty (ZSleyer).
 - Pokémon, its names and graphics belong to Nintendo, Creatures Inc., GAME FREAK and The Pokémon Company. This is a fan project, not affiliated with them.

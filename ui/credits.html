@@ -17,8 +17,8 @@ dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);borde
 .cr{display:grid;grid-template-columns:minmax(90px,2fr) 3fr;gap:3px 12px;padding:7px 0;border-top:1px solid var(--line)}.cr:first-of-type{border:0}.cr span:last-child{grid-column:2}
 </style></head><body><main id="a"></main><script src="/i18n.js"></script><script src="/commun.js"></script><script>
 // élément, qui, précision
-const C=[["Conçu par",[["SHOBS","CobaltPkmn","Idée, essais et publication"],["Code","Claude (Anthropic)","Développé avec une IA"]]],
-["Données et images",[["Sprites des Pokémon","PokeAPI","Images issues des jeux, réunies par les contributeurs du projet PokeAPI/sprites"],["Sprites 3D animés","Pokémon Showdown","Par l'intermédiaire de PokeAPI"],["Taux de rencontre","PokeAPI","Tables de rencontre des jeux"],["Noms des Pokémon et des lieux","PokeAPI"],["Socles de combat","Sunday-Domeko","Planche de socles extraite des jeux"],["Autres décors","SHOBS","Dessinés pour ce plug-in"]]],
+const C=[["Conçu par",[["SHOBS","CobaltPkmn","Idée, essais et publication"],["Code","Vibe codé avec Claude (Anthropic)","Le code a été écrit par une IA, à partir des demandes de CobaltPkmn"]]],
+["Données et images",[["Données","PokeAPI","Taux de rencontre, noms et sprites des Pokémon, dont les sprites 3D animés de Pokémon Showdown"],["Sprites des décors","Sunday-Domeko","Socles de combat extraits des jeux"],["Autres décors","SHOBS","Dessinés pour ce plug-in"]]],
 ["Inspirations",[["Calcul des rencontres","Pokémon Encounter Calculator, par Angeflo","Idée des réglages. Aucune donnée n'en est reprise"],["Compteur automatique","Auto Shiny Counter"],["Plusieurs shasses et overlay","Encounty, par ZSleyer"]]],
 ["Logiciels",[["Diffusion","OBS Studio et obs-websocket","OBS Project"],["Langage","Go","The Go Authors"],["Connexion à OBS","gorilla/websocket","The Gorilla WebSocket Authors"]]]];
 document.getElementById("a").append(tabs("credits"),...C.map(([t,l])=>h("section",{className:"card"},h("h2",{},t),l.map(([a,b,c])=>h("div",{className:"cr"},h("span",{className:"mut"},a),h("b",{style:"font-weight:600"},b),c?h("span",{className:"mut",style:"font-size:12px"},c):null)))),

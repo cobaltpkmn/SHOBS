@@ -26,7 +26,7 @@ Choisis le Pokémon dans la shasse : en l'enregistrant, l'outil crée les source
 dans la scène affichée. Leur nom suit la shasse, sauf si tu les renommes toi-même. Déplace-les et redimensionne-les dans l'aperçu
 d'OBS comme n'importe quelle source.
 Onglet « Overlay » du panneau : ajouter ou régler Pokémon, décors, images importées et
-textes (police, couleurs, contour, animation). Chaque ajout crée sa source dans OBS.
+textes (police, majuscules, couleurs, contour, animation). Chaque ajout crée sa source dans OBS.
 Pokémon et décors sont mis à l'échelle en mode « Point ».
 Shasse suivante : « Réutiliser celles de ... » garde les mêmes sources au même endroit,
 seul le Pokémon change. Pour deux shasses à l'écran en même temps, crée de nouvelles
@@ -58,10 +58,12 @@ Elle est tirée au hasard parmi les couleurs les plus présentes du sprite. Cliq
 de la shasse pour en choisir une autre.
 
 ENCOUNTER SLOTS
-Choisis la shasse, le jeu, le lieu et le type de rencontre. Les pourcentages tiennent compte
+Clique sur le nom d'une shasse, puis ouvre « Encounter Slots ». Choisis le jeu, le lieu et le
+type de rencontre, puis « Utiliser ce lieu ». Pour un lieu à toi : Lieu > « Écrire un nom… »,
+puis ajoute les Pokémon et leurs taux. Les pourcentages tiennent compte
 du moment, de la saison, des essaims, du Poké Radar, de la radio, de la cartouche GBA, du
 Repousse et des talents Statik, Magnépiège, Regard Vif et Intimidation. Tout reste
-modifiable. « Afficher la zone dans OBS » crée l'encart.
+modifiable. « Enregistrer et afficher la zone dans OBS » crée l'encart.
 
 DATE, HEURE ET STATISTIQUES
 Onglet « Overlay » : « Afficher la date et l'heure » en un clic.

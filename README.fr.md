@@ -34,7 +34,8 @@ SHOBS fonctionne sur ton ordinateur et n'envoie aucune donnée. Il se connecte �
 
 ## Crédits
 
-- Sprites et tables de rencontre : [PokeAPI](https://github.com/PokeAPI).
-- Socles de combat : planche extraite par Sunday-Domeko.
+- Données (taux de rencontre, noms, sprites des Pokémon) : [PokeAPI](https://github.com/PokeAPI).
+- Sprites des décors : extraits par Sunday-Domeko.
+- Vibe codé : le code a été écrit avec Claude (Anthropic), à partir des demandes de CobaltPkmn.
 - Inspirations : Pokémon Encounter Calculator (Angeflo), Auto Shiny Counter et Encounty (ZSleyer).
 - Pokémon, ses noms et ses graphismes appartiennent à Nintendo, Creatures Inc., GAME FREAK et The Pokémon Company. Projet de fan, sans lien avec eux.

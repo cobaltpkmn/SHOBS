@@ -159,7 +159,7 @@ func (a *App) clockShown() bool { // mu tenu
 }
 
 func extraRoutes(m *http.ServeMux) {
-	for p, f := range map[string][2]string{"/rencontres": {"rencontres.html", "text/html; charset=utf-8"}, "/parametres": {"parametres.html", "text/html; charset=utf-8"}, "/credits": {"credits.html", "text/html; charset=utf-8"}, "/consoles": {"consoles.html", "text/html; charset=utf-8"}, "/rencontres.json": {"rencontres.json", "application/json"}} {
+	for p, f := range map[string][2]string{"/slots.js": {"slots.js", "text/javascript; charset=utf-8"}, "/parametres": {"parametres.html", "text/html; charset=utf-8"}, "/credits": {"credits.html", "text/html; charset=utf-8"}, "/consoles": {"consoles.html", "text/html; charset=utf-8"}, "/rencontres.json": {"rencontres.json", "application/json"}} {
 		m.HandleFunc("GET "+p, func(w http.ResponseWriter, r *http.Request) {
 			b, _ := files.ReadFile("ui/" + f[0])
 			w.Header().Set("Content-Type", f[1])
