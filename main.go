@@ -54,6 +54,7 @@ func main() {
 	go app.awake()
 	go app.natives()
 	go app.consoleWatch()
+	go app.watchNames()
 	go cleanRenders()
 	go watchCommands(cmds)
 	if filepath.Dir(old) != dir {
@@ -267,6 +268,7 @@ func handler() http.Handler {
 	dataRoutes(m)
 	vedetteRoutes(m)
 	majRoutes(m)
+	exchangeRoutes(m)
 	post(m, "/api/deplacer", func(b struct {
 		ID, Target, Group string
 		After             bool

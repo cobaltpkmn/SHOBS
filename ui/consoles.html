@@ -13,25 +13,38 @@ h2{font-size:14px;margin:0 0 8px}.mut{color:var(--mut)}.err{color:var(--bad)}.wi
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 .pv{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 10px}.pv span{display:flex;align-items:center;gap:2px}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;width:calc(100vw - 16px);max-width:680px;padding:12px}dialog::backdrop{background:#000a}dialog .grid{max-height:56vh}
-.con{background:var(--card);border-radius:7px;padding:10px;margin-bottom:8px}.cim{width:96px;height:64px;object-fit:contain;background:#000;border-radius:3px;flex:none}label.chk{margin-top:6px}
+.con{background:var(--card);border-radius:7px;padding:10px;margin-bottom:8px}.cim{width:96px;height:64px;object-fit:contain;background:#000;border-radius:3px;flex:none}label.chk{margin-top:6px}.con .nm{font-weight:600;min-height:32px;padding:4px 7px;background:none;border-color:transparent}.con .nm:hover,.con .nm:focus{border-color:var(--line);background:var(--field)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lk{display:flex;gap:6px}.lk button{flex:none}.danger{color:var(--bad)}
 </style></head><body><main id="a"></main><script src="/i18n.js"></script><script src="/commun.js"></script><script>
-let C=null,cErr="";
+let C=null,cErr="",del="",add=null,okMsg="";
 async function loadC(){try{C=await api("/api/consoles");cErr=""}catch(e){cErr=e.message}const b=document.getElementById("cons");if(b)b.replaceChildren(...consBody())}
-const conSet=b=>api("/api/console",b).then(loadC,e=>{cErr=e.message;loadC()});
+const conSet=b=>{okMsg="";return api("/api/console",b).then(loadC,async e=>{await loadC();cErr=e.message;redraw()})};
+const redraw=()=>document.getElementById("cons").replaceChildren(...consBody());
+// nom suivant : UP1, UP2, UP3 -> UP4
+function prochain(){const l=C.sources.map(s=>s.name.match(/^(.*?)(\d+)$/)).filter(Boolean);if(!l.length)return"UP1";const b=l[0][1];return b+(Math.max(...l.filter(m=>m[1]==b).map(m=>+m[2]))+1)}
 const win=t=>{const m=t.match(/^\[(.*?)\]: ?(.*)$/);return m?m[2]+" ("+m[1].replace(/\.exe$/i,"")+")":t};
 function consBody(){
-  if(cErr)return[h("p",{className:"err"},cErr)];if(!C)return[h("p",{className:"mut"},"Chargement…")];
-  if(!C.sources.length)return[h("p",{className:"mut"},"Aucune source « Capture de fenêtre » dans OBS.")];
+  if(!C&&cErr)return[h("p",{className:"err"},cErr)];if(!C)return[h("p",{className:"mut"},"Chargement…")];
   const dup=w=>w&&C.sources.filter(s=>s.window==w).length>1,todo=C.sources.some(s=>s.serial&&!s.locked);
-  return[h("p",{className:"mut",style:"margin:0 0 8px"},"Le numéro d'une console peut changer quand tu relances son logiciel de capture : SHOBS la redonne alors à sa source. Lance les captures dans l'ordre UP1, UP2… Si deux consoles sont inversées, choisis la bonne : elles s'échangent."),
+  return[h("p",{className:"mut",style:"margin:0 0 8px"},"Au lancement des logiciels de capture, le numéro d'une console peut changer : SHOBS la réattribue à la bonne source si elle est verrouillée. Tu peux aussi renommer tes consoles, leur nom change dans toutes tes scènes OBS."),
+    h("p",{className:"mut",style:"margin:0 0 8px;font-size:12px"},"Lance toujours les captures dans le même ordre. Si deux consoles sont inversées, choisis la bonne : elles s'échangent."),
+    cErr?h("p",{className:"err",role:"alert"},cErr):okMsg?h("p",{className:"mut",role:"status"},okMsg):null,
+    C.sources.length?null:h("p",{className:"mut"},"Aucune console pour l'instant. Ajoute ta première console ci-dessous."),
     h("label",{className:"chk",style:"margin-bottom:8px"},h("input",{type:"checkbox",checked:C.auto,onchange:e=>conSet({op:"auto",lock:e.target.checked})}),"Réattribuer automatiquement les consoles verrouillées"),
     todo?h("button",{className:"main wide",style:"margin-bottom:8px",onclick:()=>conSet({op:"lockall"})},"Verrouiller toutes les consoles"):null,
     ...C.sources.map((s,i)=>{const im=h("img",{alt:"",className:"cim"});api("/api/shot",{source:s.name}).then(r=>im.src="/shot/"+r.id,()=>im.hidden=true);
-      return h("div",{className:"con"},h("div",{style:"display:flex;gap:8px;align-items:center;margin-bottom:6px"},im,h("div",{style:"min-width:0"},h("b",{},raw(s.name)),
-          h("div",{className:!s.open||dup(s.window)?"err":"mut"},!s.window?"Aucune fenêtre":!s.open?"Console non trouvée : allume-la ou choisis-en une autre":dup(s.window)?"Même console qu'une autre source":s.locked?"Verrouillée":"Non verrouillée"))),
+      return h("div",{className:"con"},h("div",{style:"display:flex;gap:8px;align-items:center;margin-bottom:6px"},im,h("div",{style:"min-width:0;flex:1"},h("input",{className:"nm",value:s.name,maxLength:60,title:"Clique pour renommer","aria-label":"Nom de la console "+s.name,onkeydown:e=>{if(e.key=="Enter")e.target.blur();if(e.key=="Escape"){e.target.value=s.name;e.target.blur()}},onchange:e=>conSet({op:"rename",source:s.name,name:e.target.value})}),
+          h("div",{style:"padding-left:8px",className:!s.open||dup(s.window)?"err":"mut"},!s.window?"Aucune fenêtre":!s.open?"Console non trouvée : allume-la ou choisis-en une autre":dup(s.window)?"Même console qu'une autre source":s.locked?"Verrouillée":"Non verrouillée"))),
         h("select",{"aria-label":"Fenêtre de "+s.name,onchange:e=>e.target.value&&conSet({op:"window",source:s.name,window:e.target.value})},
           s.open?null:h("option",{value:"",selected:true},(s.title||"Choisir…")+(s.window?" (fermée)":"")),C.windows.map(w=>h("option",{value:w.value,selected:w.value==s.window},raw(win(w.label))))),
-        h("label",{className:"chk"},h("input",{type:"checkbox",checked:s.locked,onchange:e=>conSet({op:"lock",source:s.name,lock:e.target.checked})}),"Verrouiller cette console"))}),
+        h("label",{className:"chk"},h("input",{type:"checkbox",checked:s.locked,onchange:e=>conSet({op:"lock",source:s.name,lock:e.target.checked})}),"Verrouiller cette console"),
+        del==s.name?h("div",{style:"margin-top:8px"},h("p",{className:"mut",style:"margin:0 0 6px;font-size:12px"},C.used[s.name]?.length?"Supprimer d'OBS l'efface de toutes tes scènes et de ces shasses : "+C.used[s.name].join(", "):"Supprimer d'OBS l'efface de toutes tes scènes."),
+            h("div",{className:"pair"},h("button",{onclick:()=>{del="";conSet({op:"hide",source:s.name})}},"Retirer de la liste"),h("button",{className:"danger",onclick:()=>{del="";conSet({op:"delete",source:s.name})}},"Supprimer d'OBS")),h("button",{className:"link wide",onclick:()=>{del="";redraw()}},"Annuler"))
+          :h("button",{className:"link danger",style:"margin:4px 0 0 -8px",onclick:()=>{del=s.name;redraw()}},"Supprimer"))}),
+    add!=null?h("form",{className:"con",onsubmit:e=>{e.preventDefault();api("/api/console",{op:"add",name:add}).then(r=>{okMsg=`« ${add.trim()} » est dans la scène « ${r.scene} ». Choisis maintenant sa fenêtre.`;add=null;cErr="";loadC()},x=>{cErr=x.message;redraw()})}},h("label",{htmlFor:"an"},"Nom de la nouvelle console"),h("div",{className:"lk"},h("input",{id:"an",value:add,maxLength:60,required:true,oninput:e=>add=e.target.value}),h("button",{className:"main"},"Ajouter")),
+        h("p",{className:"mut",style:"margin:8px 0 0;font-size:12px"},"Crée une « Capture de fenêtre » dans la scène affichée, réglée comme tes autres consoles."),
+        C.hidden.length?h("div",{style:"margin-top:8px"},h("div",{className:"mut"},"Consoles retirées de la liste"),h("div",{className:"bar",style:"margin-top:4px"},C.hidden.map(n=>h("button",{type:"button",onclick:()=>{add=null;conSet({op:"unhide",source:n})}},"Remettre "+n)))):null,
+        h("button",{type:"button",className:"link",style:"margin-top:4px",onclick:()=>{add=null;redraw()}},"Annuler"))
+      :h("button",{className:"wide",style:"margin-bottom:8px",onclick:()=>{add=prochain();okMsg="";redraw();document.getElementById("an").select()}},"+ Ajouter une console"),
     h("button",{className:"wide",onclick:loadC},"Actualiser")].filter(Boolean)}
 document.getElementById("a").append(tabs("consoles"),h("div",{id:"cons"},consBody()));loadC();
 </script></body></html>

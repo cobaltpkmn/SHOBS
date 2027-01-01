@@ -1,20 +1,20 @@
 {
   "files": {
     "LISEZMOI.txt": {
-      "sha256": "a8c09c0f014a65319848ffcfeee717b0557f8b873cc3482dabf1d536bdb00bc7",
-      "size": 6499
+      "sha256": "e1b6bea881a457aaffb654438f2506f8c864338bc331b3e2c34a45b2f80c0362",
+      "size": 7100
     },
     "README.txt": {
-      "sha256": "999434088ea080fcd44bb6f8cad051a6cd5ff145ae027a68f4a346d282a7b688",
-      "size": 4732
+      "sha256": "526b10466d1a9b9dc6edd24e5b2a287b1c6d6ab8ae49773fc84a39cf6312e36e",
+      "size": 5257
     },
     "SHOBS.exe": {
-      "sha256": "01a75744e65aaf5b7d44ff1766df913b1b8a478a29e5d0b60142534e7ed8a581",
-      "size": 10242560
+      "sha256": "b42fd9d64d2150b97cd37fe2994b9540175e1f6a90b09a0a4e77092c398dc6e7",
+      "size": 10401792
     },
     "SHOBS.lua": {
-      "sha256": "ab3fffcd9f933d288b9b7ac60a3d3f50be790715c347626188e7cbbfd386246a",
-      "size": 8201
+      "sha256": "1b5526db0916d922f9f2edcb1c29d28890054fa422ab29705ca5d8a8656be89e",
+      "size": 9499
     },
     "panneau.html": {
       "sha256": "92493e2c8d2e2d428e7dbbe3de75220a1b5cdb35cef7114428486ed4d8ab090c",
@@ -23,19 +23,23 @@
   },
   "notes": {
     "en": [
-      "Hunt settings are now grouped in four sections: Info, Counter, Encounter Slots, Consoles",
-      "Encounter Slots moved into each hunt's settings",
-      "Create your own locations, with any Pokémon and custom rates",
-      "Texts can be shown in all caps",
+      "Consoles: add, rename or delete your consoles, and their name changes in all your OBS scenes",
+      "Simpler Encounter Slots: choose the game and location, or \"Custom\" to make your own",
+      "The Repel level is shown in the overlay, with its icon",
+      "Export and import your hunts in Settings",
+      "Transparent background by default for the Encounter Slots box, and a fix for black bars",
+      "Updates are now shown in every tab",
       "Updated credits"
     ],
     "fr": [
-      "Les réglages d'une shasse sont rangés en quatre parties : Infos, Compteur, Encounter Slots, Consoles",
-      "Encounter Slots est maintenant dans les réglages de chaque shasse",
-      "Crée tes propres lieux, avec les Pokémon et les taux de ton choix",
-      "Les textes peuvent être affichés en majuscules",
+      "Consoles : ajoute, renomme ou supprime tes consoles, leur nom change dans toutes tes scènes OBS",
+      "Encounter Slots simplifié : choisis le jeu et le lieu, ou « Custom » pour créer le tien",
+      "Le niveau du Repousse s'affiche dans l'overlay, avec son icône",
+      "Exporte et importe tes shasses dans Paramètres",
+      "Fond transparent par défaut pour l'encart Encounter Slots, et correction de barres noires",
+      "Les mises à jour sont signalées dans tous les onglets",
       "Crédits mis à jour"
     ]
   },
-  "version": "27.01b"
+  "version": "27.01c"
 }

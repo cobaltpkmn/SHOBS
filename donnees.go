@@ -200,10 +200,13 @@ func listConsoles() ([]winSource, []winItem, error) {
 	if err := obs.Call("GetInputList", nil, &in); err != nil {
 		return nil, nil, err
 	}
+	app.mu.Lock()
+	hidden := slices.Clone(app.s.Hidden)
+	app.mu.Unlock()
 	srcs, wins, seen, lists := []winSource{}, []winItem{}, map[string]bool{}, map[string]bool{}
 	open := map[string]bool{}
 	for _, i := range in.Inputs {
-		if i.Kind != "window_capture" && i.Kind != "game_capture" {
+		if i.Kind != consoleKind && i.Kind != "game_capture" {
 			continue
 		}
 		var s struct {
@@ -240,7 +243,9 @@ func listConsoles() ([]winSource, []winItem, error) {
 				wins = append(wins, winItem{v, it.Name})
 			}
 		}
-		srcs = append(srcs, w)
+		if !slices.Contains(hidden, i.Name) {
+			srcs = append(srcs, w)
+		}
 	}
 	for i := range srcs {
 		srcs[i].Open = open[srcs[i].Window]
@@ -257,13 +262,18 @@ func dataRoutes(m *http.ServeMux) {
 	m.HandleFunc("GET /api/consoles", func(w http.ResponseWriter, r *http.Request) {
 		s, l, err := listConsoles()
 		app.mu.Lock()
-		auto := !app.s.ManualConsoles
+		auto, hidden, used := !app.s.ManualConsoles, append([]string{}, app.s.Hidden...), map[string][]string{}
+		for _, h := range app.s.Hunts {
+			for _, c := range h.Consoles {
+				used[c.Source] = append(used[c.Source], h.Name)
+			}
+		}
 		app.mu.Unlock()
-		reply(w, map[string]any{"sources": s, "windows": l, "auto": auto}, err)
+		reply(w, map[string]any{"hidden": hidden, "used": used, "sources": s, "windows": l, "auto": auto}, err)
 	})
 	post(m, "/api/console", func(b struct {
-		Op, Source, Window string
-		Lock               bool
+		Op, Source, Window, Name string
+		Lock                     bool
 	}) (any, error) {
 		switch b.Op {
 		case "window":
@@ -271,6 +281,22 @@ func dataRoutes(m *http.ServeMux) {
 				return nil, errors.New("Choisis une fenêtre.")
 			}
 			return map[string]bool{"ok": true}, chooseWindow(b.Source, b.Window)
+		case "rename":
+			consoleMu.Lock()
+			defer consoleMu.Unlock()
+			return map[string]bool{"ok": true}, renameConsole(b.Source, b.Name)
+		case "add":
+			consoleMu.Lock()
+			defer consoleMu.Unlock()
+			s, err := addConsole(b.Name)
+			return map[string]string{"scene": s}, err
+		case "hide", "unhide":
+			hideConsole(b.Source, b.Op == "hide")
+			return map[string]bool{"ok": true}, nil
+		case "delete":
+			consoleMu.Lock()
+			defer consoleMu.Unlock()
+			return map[string]bool{"ok": true}, deleteConsole(b.Source)
 		case "auto":
 			app.mu.Lock()
 			app.s.ManualConsoles = !b.Lock

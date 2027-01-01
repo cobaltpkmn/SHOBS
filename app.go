@@ -65,6 +65,7 @@ type Store struct {
 	Common         *Hunt               `json:"common,omitempty"`
 	ShinyScene     string              `json:"shinyScene,omitempty"`
 	Serials        map[string][]string `json:"serials,omitempty"` // numéros déjà vus pour chaque source
+	Hidden         []string            `json:"hidden,omitempty"`  // sources retirées de l'onglet Consoles
 	ManualConsoles bool                `json:"manualConsoles,omitempty"`
 	Lang           string              `json:"lang,omitempty"` // noms des Pokémon : "" français, "en" anglais
 	UI             string              `json:"ui"`             // langue du panneau : "en" par défaut, ou "fr"

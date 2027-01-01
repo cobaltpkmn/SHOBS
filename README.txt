@@ -39,6 +39,8 @@ CONSOLES (SEVERAL DS)
 Consoles tab: match each source with its console, then lock it. If a console's ID changes
 when you restart its capture software, SHOBS gives it back to its source. Always start the
 captures in the same order. Two consoles swapped? Pick the right one: they switch places.
+"+ Add a console" creates its source in the current scene. Click a name to rename the console
+everywhere in OBS. "Delete" removes it from the list or from OBS.
 
 GROUPS
 Drag a hunt to move it or to put it in a group. Grab it anywhere except on its buttons.
@@ -50,11 +52,12 @@ Picked at random from the sprite's main colors. Click the hunt's name to choose 
 
 ENCOUNTER SLOTS
 Click a hunt's name, then open "Encounter Slots". Choose the game, location and encounter
-type, then "Use this location". For your own location: Location > "Type a name...", then add
-the Pokémon and their rates. The percentages take into account the
+type: the Pokémon and their rates are filled in. For your own location: Location > "Custom",
+type its name, then add the Pokémon and their rates. The percentages take into account the
 time of day, season, swarms, Poké Radar, radio, GBA cartridge, Repel and the abilities Static,
-Magnet Pull, Keen Eye and Intimidate. You can edit everything. "Save and show the area
-in OBS" creates the box on screen.
+Magnet Pull, Keen Eye and Intimidate. When Repel is active,
+its level is shown in the box (see the Overlay tab). You can edit everything. "Save and show the
+location in OBS" creates the box on screen.
 
 DATE, TIME AND STATISTICS
 Overlay tab: "Show date and time" in one click.
@@ -75,6 +78,11 @@ OBS > Settings > Hotkeys, search for "SHOBS". Then use the same keys in a Stream
 YOUR DATA
 It is in %APPDATA%\SHOBS, outside the program folder: replacing the program deletes nothing.
 One backup per day is kept in "sauvegardes". Settings tab > Open folder.
+
+EXPORT / IMPORT
+Settings > "Export" creates a .shobs file in Downloads with your hunts, groups, locations and
+images. "Import" adds it to your hunts or replaces everything (a copy is kept). Then, if needed,
+Overlay > "Recreate missing sources in OBS".
 
 UPDATES
 When a new version is out, a banner appears in the Hunts tab. Click "Update": it is installed

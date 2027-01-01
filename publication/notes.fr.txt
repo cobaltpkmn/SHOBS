@@ -1,5 +1,7 @@
-Les réglages d'une shasse sont rangés en quatre parties : Infos, Compteur, Encounter Slots, Consoles
-Encounter Slots est maintenant dans les réglages de chaque shasse
-Crée tes propres lieux, avec les Pokémon et les taux de ton choix
-Les textes peuvent être affichés en majuscules
+Consoles : ajoute, renomme ou supprime tes consoles, leur nom change dans toutes tes scènes OBS
+Encounter Slots simplifié : choisis le jeu et le lieu, ou « Custom » pour créer le tien
+Le niveau du Repousse s'affiche dans l'overlay, avec son icône
+Exporte et importe tes shasses dans Paramètres
+Fond transparent par défaut pour l'encart Encounter Slots, et correction de barres noires
+Les mises à jour sont signalées dans tous les onglets
 Crédits mis à jour

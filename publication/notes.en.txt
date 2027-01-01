@@ -1,5 +1,7 @@
-Hunt settings are now grouped in four sections: Info, Counter, Encounter Slots, Consoles
-Encounter Slots moved into each hunt's settings
-Create your own locations, with any Pokémon and custom rates
-Texts can be shown in all caps
+Consoles: add, rename or delete your consoles, and their name changes in all your OBS scenes
+Simpler Encounter Slots: choose the game and location, or "Custom" to make your own
+The Repel level is shown in the overlay, with its icon
+Export and import your hunts in Settings
+Transparent background by default for the Encounter Slots box, and a fix for black bars
+Updates are now shown in every tab
 Updated credits

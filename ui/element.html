@@ -15,6 +15,9 @@ function place(){if(!cur)return;const e=cur.e,b=it.box,w=b.offsetWidth,hh=b.offs
 let pending=0;
 function later(ms=60){clearTimeout(pending);pending=setTimeout(()=>{place();if(cur&&(innerWidth!=want[0]||innerHeight!=want[1])&&tries<40)later(400)},ms)}
 function draw(){if(!cur)return;it.set({...cur.e,rot:0},cur);place()}
+// après un changement de taille, OBS peut laisser noire la partie ajoutée : on fait repeindre toute la page (fond presque invisible, une image)
+let rp=[];function repeindre(){rp.forEach(clearTimeout);rp=[40,250,900,2000].map(t=>setTimeout(()=>{const s=document.documentElement.style;s.background="rgba(0,0,0,.004)";requestAnimationFrame(()=>requestAnimationFrame(()=>s.background="transparent"))},t))}
+addEventListener("resize",repeindre);
 function recu(o){
   if(o?.ui&&o.ui!=UI){location.reload();return}
   if(!o){it.el.style.visibility="hidden";cur=null;return}

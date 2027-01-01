@@ -24,7 +24,7 @@ import (
 // l'empreinte de ses fichiers ; il est signé, et rien n'est installé si la signature ou une empreinte est fausse.
 
 var (
-	version = "27.01b"
+	version = "27.01c"
 	majBase = "https://github.com/cobaltpkmn/SHOBS/releases"
 	majKey  = "aSMxqYdDLUic+ruzMv55c4elvcf81/XqIeX/DKqeYLo="
 )
@@ -214,7 +214,7 @@ func majWatch() {
 		if err := majCheck(); err != nil && err != errNone {
 			log.Println("maj :", err)
 		}
-		time.Sleep(6 * time.Hour)
+		time.Sleep(time.Hour)
 	}
 }
 

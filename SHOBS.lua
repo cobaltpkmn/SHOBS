@@ -108,45 +108,67 @@ end
 
 -- OBS met en pause une capture de fenêtre masquée. Les consoles des shasses lancées sont gardées actives,
 -- pour que leurs rencontres soient comptées même quand une autre scène est affichée.
-local held = {}
-local function release_all()
-  for name, _ in pairs(held) do
-    local s = obs.obs_get_source_by_name(name)
-    if s ~= nil then
-      obs.obs_source_dec_showing(s)
-      obs.obs_source_release(s)
-    end
+local held = {} -- nom -> référence faible : la source peut être renommée ou supprimée entre-temps
+local function let_go(name)
+  local s = obs.obs_weak_source_get_source(held[name])
+  if s ~= nil then
+    obs.obs_source_dec_showing(s)
+    obs.obs_source_release(s)
   end
-  held = {}
+  obs.obs_weak_source_release(held[name])
+  held[name] = nil
+end
+
+local function release_all()
+  local names = {}
+  for name, _ in pairs(held) do names[#names + 1] = name end
+  for _, name in ipairs(names) do let_go(name) end
 end
 
 local function keep_awake()
-  local want = {}
+  local want, old = {}, {}
   local text = obs.os_quick_read_utf8_file(obs.os_get_config_path_ptr("SHOBS/veille.txt")) or ""
   for name in text:gmatch("[^\r\n]+") do want[name] = true end
-  for name, _ in pairs(held) do
-    if not want[name] then
-      local s = obs.obs_get_source_by_name(name)
-      if s ~= nil then
-        obs.obs_source_dec_showing(s)
-        obs.obs_source_release(s)
-      end
-      held[name] = nil
-    end
-  end
+  for name, _ in pairs(held) do if not want[name] then old[#old + 1] = name end end
   for name, _ in pairs(want) do
     if not held[name] then
       local s = obs.obs_get_source_by_name(name)
       if s ~= nil then
         obs.obs_source_inc_showing(s)
+        held[name] = obs.obs_source_get_weak_source(s)
         obs.obs_source_release(s)
-        held[name] = true
       end
     end
   end
+  for _, name in ipairs(old) do let_go(name) end
+end
+
+-- Retire une console supprimée de toutes les scènes, groupes compris (le serveur WebSocket ne sait pas le faire).
+local function remove_source()
+  local name = (obs.os_quick_read_utf8_file(obs.os_get_config_path_ptr("SHOBS/retirer.txt")) or ""):match("^[^\r\n]+")
+  if not name then return end
+  local function clean(items)
+    for _, i in ipairs(items or {}) do
+      if obs.obs_sceneitem_is_group(i) then
+        local sub = obs.obs_sceneitem_group_enum_items(i)
+        clean(sub)
+        if sub then obs.sceneitem_list_release(sub) end
+      elseif obs.obs_source_get_name(obs.obs_sceneitem_get_source(i)) == name then
+        obs.obs_sceneitem_remove(i)
+      end
+    end
+  end
+  local scenes = obs.obs_frontend_get_scenes()
+  for _, s in ipairs(scenes or {}) do
+    local items = obs.obs_scene_enum_items(obs.obs_scene_from_source(s))
+    clean(items)
+    if items then obs.sceneitem_list_release(items) end
+  end
+  if scenes then obs.source_list_release(scenes) end
 end
 
 local actions = {
+  { "retirer", T("SHOBS : (interne) retirer une console supprimée", "SHOBS: (internal) remove a deleted console"), remove_source },
   { "veille", T("SHOBS : (interne) garder les consoles actives", "SHOBS: (internal) keep consoles active"), keep_awake },
   { "point", T("SHOBS : Pokémon et décors en échelle Point", "SHOBS: Point scaling for Pokémon and bases"), point_all },
   { "resume", T("SHOBS : reprendre la dernière session", "SHOBS: resume last session") },

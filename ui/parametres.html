@@ -14,9 +14,9 @@ h2{font-size:14px;margin:0 0 8px}.mut{color:var(--mut)}.err{color:var(--bad)}.wi
 .pv{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 10px}.pv span{display:flex;align-items:center;gap:2px}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;width:calc(100vw - 16px);max-width:680px;padding:12px}dialog::backdrop{background:#000a}dialog .grid{max-height:56vh}
 .con{background:var(--card);border-radius:7px;padding:10px;margin-bottom:8px}.cim{width:96px;height:64px;object-fit:contain;background:#000;border-radius:3px;flex:none}label.chk{margin-top:6px}
-.ver{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.imp{background:var(--bg);border-radius:6px;padding:10px;margin-top:8px}.ver{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
 </style></head><body><main id="a"></main><script src="/i18n.js"></script><script src="/commun.js"></script><script>
-const A=document.getElementById("a"),F=(l,i,...k)=>h("div",{className:"f"},h("label",{htmlFor:i},l),...k);let M={version:""},st="",er="";
+const A=document.getElementById("a"),F=(l,i,...k)=>h("div",{className:"f"},h("label",{htmlFor:i},l),...k);let M={version:""},st="",er="",busy=false,io="",ioErr=false,fic=null,sur=false;
 const langue=b=>api("/api/langue",b).then(()=>location.reload(),e=>{er=e.message;draw()});
 function draw(){A.replaceChildren(tabs("parametres"),
   h("section",{className:"card"},h("h2",{},"Langue"),
@@ -25,6 +25,12 @@ function draw(){A.replaceChildren(tabs("parametres"),
     h("p",{className:"mut",style:"margin:0"},"Le nom des raccourcis change au prochain démarrage d'OBS."),er?h("p",{className:"err",role:"alert"},er):null),
   h("section",{className:"card"},h("h2",{},"Mises à jour"),h("div",{className:"ver"},h("span",{className:"n"},"SHOBS "+M.version),
     M.ready?h("span",{className:"mut"},`${M.ready} s'installera au prochain démarrage d'OBS.`):M.next?h("a",{href:"/",onclick:()=>{try{localStorage.removeItem("maj")}catch{}},style:"color:var(--go)"},`${M.next} est disponible`):h("button",{onclick:async e=>{e.target.disabled=true;st="";try{M=await api("/api/maj",{op:"check"});if(!M.next)st="C'est la dernière version."}catch(x){st=x.message}draw()}},"Rechercher une mise à jour")),st?h("p",{className:"mut",role:"status",style:"margin:8px 0 0"},st):null),
-  h("section",{className:"card"},h("h2",{},"Mes données"),h("p",{className:"mut",style:"margin:0 0 8px"},"Shasses, images, compteurs et sauvegardes."),h("button",{onclick:()=>api("/api/dossier",{}).catch(()=>{})},"Ouvrir le dossier")))}
+  h("section",{className:"card"},h("h2",{},"Mes données"),h("p",{className:"mut",style:"margin:0 0 8px"},"Exporte tes shasses, groupes, lieux et images dans un fichier, pour un autre ordinateur ou un ami. Le mot de passe d'OBS n'y est pas."),
+    h("div",{className:"bar"},h("button",{className:"main",disabled:busy,onclick:async()=>{busy=true;io="";ioErr=false;draw();try{const r=await api("/api/export",{});io=`« ${r.file} » est dans ton dossier Téléchargements.`}catch(x){io=x.message;ioErr=true}busy=false;draw()}},"Exporter"),h("button",{disabled:busy,onclick:()=>{const f=h("input",{type:"file",accept:".shobs,.zip"});f.onchange=()=>{fic=f.files[0]||null;io="";sur=false;draw()};f.click()}},"Importer"),h("button",{className:"link",onclick:()=>api("/api/dossier",{}).catch(()=>{})},"Ouvrir le dossier")),
+    fic?h("div",{className:"imp"},h("p",{style:"margin:0 0 8px;overflow-wrap:anywhere"},raw(fic.name)),h("button",{className:"main wide",disabled:busy,onclick:()=>importer("ajouter")},"Ajouter à mes shasses"),
+      h("button",{className:"wide err",style:"margin-top:6px",disabled:busy,onclick:()=>{if(!sur){sur=true;draw()}else importer("remplacer")}},sur?"Confirmer : remplacer toutes mes shasses":"Tout remplacer"),
+      sur?h("p",{className:"mut",style:"margin:6px 0 0;font-size:12px"},"Une copie de tes shasses actuelles sera gardée dans « sauvegardes »."):null,h("button",{className:"link wide",disabled:busy,onclick:()=>{fic=null;draw()}},"Annuler")):null,
+    io?h("p",{className:ioErr?"err":"mut",role:"status",style:"margin:8px 0 0"},io):null))}
+async function importer(mode){busy=true;draw();try{io=(await api("/api/import?mode="+mode,fic)).message;ioErr=false;fic=null}catch(x){io=x.message;ioErr=true}busy=false;sur=false;draw()}
 (async()=>{try{const s=await api("/api/state");LANG=s.lang||"";M=s.maj;draw()}catch{A.replaceChildren(h("p",{className:"err"},"Détecteur arrêté. Nouvel essai…"));setTimeout(()=>location.reload(),2000)}})();
 </script></body></html>

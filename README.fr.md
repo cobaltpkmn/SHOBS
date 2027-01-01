@@ -2,9 +2,9 @@
 
 # SHOBS
 
-*Ce logiciel est vibe codé.*
-
 Panneau de shiny hunting (« shasse ») pour OBS, sous Windows : il détecte les rencontres sur une ou plusieurs consoles, tient les compteurs et affiche le Pokémon, le décor et les statistiques dans tes scènes.
+
+*Ce logiciel est vibe codé avec Claude.*
 
 Le panneau est en anglais au départ : onglet **Settings > SHOBS language** pour passer en français.
 
@@ -38,5 +38,6 @@ SHOBS fonctionne sur ton ordinateur et n'envoie aucune donnée. Il se connecte �
 
 - Données (taux de rencontre, noms, sprites des Pokémon) : [PokeAPI](https://github.com/PokeAPI).
 - Sprites des décors : extraits par Sunday-Domeko.
-- Inspirations : Pokémon Encounter Calculator (Angeflo), Auto Shiny Counter et Encounty (ZSleyer).
+- Calcul des rencontres : Angeflo, d'après l'idée de Pokémon Encounter Calculator.
+- Autres images (overlay, sprites et autres) : cobaltpkmn.
 - Pokémon, ses noms et ses graphismes appartiennent à Nintendo, Creatures Inc., GAME FREAK et The Pokémon Company. Projet de fan, sans lien avec eux.

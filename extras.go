@@ -19,6 +19,7 @@ type Zone struct {
 	ID    string `json:"id"`
 	Name  string `json:"name"`
 	Slots []Slot `json:"slots"`
+	Repel int    `json:"repel,omitempty"` // niveau du Repousse, 0 : inactif
 }
 
 // Found : ancienne liste des shinies trouvés. Plus affichée, gardée pour ne pas perdre les données.
@@ -213,10 +214,10 @@ func extraRoutes(m *http.ServeMux) {
 		case "save":
 			z.Name = strings.TrimSpace(z.Name)
 			if z.Name == "" || len([]rune(z.Name)) > 80 {
-				return nil, errors.New("Donne un nom à la zone (80 caractères maximum).")
+				return nil, errors.New("Donne un nom au lieu (80 caractères maximum).")
 			}
 			if len(z.Slots) > 40 {
-				return nil, errors.New("40 Pokémon maximum par zone.")
+				return nil, errors.New("40 Pokémon maximum par lieu.")
 			}
 			for i := range z.Slots {
 				if !slotIDRe.MatchString(z.Slots[i].ID) {
@@ -227,6 +228,7 @@ func extraRoutes(m *http.ServeMux) {
 			if z.Slots == nil {
 				z.Slots = []Slot{}
 			}
+			z.Repel = min(100, max(0, z.Repel))
 			if old := app.zone(z.ID); old != nil {
 				*old = z
 			} else {

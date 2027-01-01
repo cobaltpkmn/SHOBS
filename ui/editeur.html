@@ -18,7 +18,7 @@ label,.lab{display:block;color:var(--mut);margin-bottom:3px}.f{margin-bottom:11p
 .th{flex:none;width:40px;height:36px;object-fit:contain;image-rendering:pixelated;display:grid;place-items:center;font-size:15px;background:#14161b;border-radius:4px}
 .dec{image-rendering:auto}
 .vars{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.vars button{min-height:28px;padding:3px 8px;font-size:12px}
-.off .t{opacity:.5}.set{padding:4px 10px 10px;border-top:1px solid var(--line)}
+.rep{border:1px solid var(--line);border-radius:6px;margin:0 0 11px;padding:6px 9px 9px}.rep legend{color:var(--mut);padding:0 4px}.off .t{opacity:.5}.set{padding:4px 10px 10px;border-top:1px solid var(--line)}
 .prev{position:relative;height:130px;margin:8px 0 12px;border-radius:5px;overflow:hidden;background:repeating-conic-gradient(#2b2f3a 0 25%,#20232b 0 50%) 0/18px 18px}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;width:calc(100vw - 16px);max-width:680px;padding:12px}dialog::backdrop{background:#000a}dialog .grid{max-height:56vh}
 </style></head><body><div id="top"></div><div id="list"></div><dialog id="dlg"></dialog><input id="file" type="file" accept="image/png,image/gif,image/webp,image/jpeg" hidden>
@@ -28,7 +28,7 @@ let O=null,cur=null,sel=null,lib={decor:[],perso:[],fonts:[],labels:{}},undo=[],
 const base={rot:0,opacity:1,flip:false,hidden:false,src:"",smooth:false,scale:3,text:"",font:"",bold:false,size:0,color:"",color2:"",align:"",line:0,lineCol:"#ffffff",shadow:false,anim:""};
 const TXT={type:"texte",dateEn:UI=="en",font:"Arial",bold:true,color:"#ffffff",lineCol:"#1d1f26",align:"center"};
 const STATS={...TXT,preset:"stats",text:UI=="fr"?"Chance : {chance} (taux {taux})\nDurée : {duree}\n{parheure} rencontres/h":"Chance: {chance} (rate {rate})\nTime: {duration}\n{perhour} encounters/h",size:34,align:"left",line:0,bg:"#10131a",bgOp:.5,pad:18};
-const ZONE={type:"zone",font:"Arial",bold:true,size:30,scale:2,color:"#ffffff",lineCol:"#1d1f26",bg:"#10131a",bgOp:.5,pad:18,cols:2,pack:"icones-7"};
+const ZONE={type:"zone",text:"lvl",font:"Arial",bold:true,size:30,scale:2,color:"#ffffff",lineCol:"#1d1f26",bg:"#10131a",bgOp:0,pad:18,cols:2,pack:"icones-7"};
 const COUNTER={...TXT,text:UI=="fr"?"{compteur}":"{count}",size:96,line:8,anim:"rebond"};
 const nom=e=>e.preset=="horloge"?"Date et heure":e.preset=="stats"?"Statistiques":e.type=="zone"?"Encounter slots":e.type=="texte"?(/^\{(compteur|count)\}$/.test(e.text)?"Compteur":"Texte : "+(e.text.split("\n")[0]||"vide")):e.type=="sprite"?(CAT?nomDe(lireSprite(e.src).id):"Pokémon"):lib.labels[e.src]?"Décor : "+lib.labels[e.src]:(e.src.startsWith("decor/")?"Décor : ":"Image : ")+e.src.split("/")[1].replace(/\.\w+$/,"").replaceAll("-"," ");
 const thumb=e=>["texte","zone"].includes(e.type)?h("span",{className:"th"},e.type=="zone"?"%":e.preset=="horloge"?"◷":/\{(compteur|count)\}/.test(e.text)?"123":"Aa"):h("img",{className:"th"+(e.src.startsWith("decor/")?" dec":""),src:url(e.src),alt:""});
@@ -61,11 +61,11 @@ function head(){
     h("button",{className:"wide f"+(on?"":" main"),"aria-pressed":!!on,onclick:horloge},on?"Masquer la date et l'heure":"Afficher la date et l'heure"),
     O.hunts.length?h("div",{className:"f"},h("label",{htmlFor:"hu"},"Shasse"),h("select",{id:"hu",onchange:e=>open_(e.target.value)},O.hunts.map(x=>h("option",{value:x.id,selected:x.id==cur?.id},x.id=="commun"?"Commun (toujours affiché)":raw(x.name))))):h("p",{className:"mut"},"Crée d'abord une shasse dans l'onglet Shasses."),
     cur&&h("div",{className:"adds"},
+      h("button",{className:"main",onclick:()=>importer(ajouterImage)},"+ Importer une image"),
       h("button",{onclick:()=>pickSprite(p=>add({type:"sprite",src:p.src,scale:p.scale,smooth:p.smooth}))},"+ Pokémon"),
       h("button",{onclick:()=>pickImage(s=>s.startsWith("perso/")?ajouterImage(s):add({type:"image",src:s,scale:pixel()},1))},"+ Décor"),
-      h("button",{onclick:()=>importer(ajouterImage)},"+ Importer une image"),
       h("button",{onclick:()=>add(COUNTER)},"+ Compteur"),h("button",{onclick:()=>add({...TXT,text:UI=="fr"?"{nom}":"{name}",size:48,line:4})},"+ Texte"),
-      cur.id!="commun"&&h("button",{onclick:()=>add(STATS)},"+ Statistiques"),cur.id!="commun"&&h("button",{onclick:()=>{add(ZONE).then(()=>{if(!cur.info?.zone)say("Source créée. Choisis maintenant la zone de cette shasse dans ses réglages, partie Encounter Slots.")})}},"+ Encounter slots")),
+      cur.id!="commun"&&h("button",{onclick:()=>add(STATS)},"+ Statistiques"),cur.id!="commun"&&h("button",{onclick:()=>{add(ZONE).then(()=>{if(!cur.info?.zone)say("Source créée. Choisis maintenant le lieu de cette shasse dans ses réglages, partie Encounter Slots.")})}},"+ Encounter slots")),
     h("p",{id:"msg",role:"status",className:bad?"err":"mut",style:"margin:8px 0"},msg)].filter(Boolean))}
 function list(){
   prev=null;if(!cur)return $("list").replaceChildren();
@@ -113,7 +113,13 @@ function settings(e){
     z&&h("button",{className:"wide f",onclick:async()=>{await settle();location.href="/#slots="+cur.id}},"Régler les Pokémon et leurs taux"),
     z&&h("div",{className:"two"},num("Taille du texte","size",{min:6,max:300}),num("Colonnes","cols",{min:1,max:10})),
     z&&pick("Style des images","pack",[["icones-7","Mini-icônes"],["gv-black-white-animated","Noir / Blanc animé"],["gv-black-white","Noir / Blanc"],["other-home","Pokémon HOME"]]),
-    z&&h("label",{className:"chk f"},h("input",{type:"checkbox",checked:!e.noTitle,onchange:v=>{e.noTitle=!v.target.checked;show();push()}}),"Afficher le nom de la zone"),
+    z&&h("label",{className:"chk f"},h("input",{type:"checkbox",checked:!e.noTitle,onchange:v=>{e.noTitle=!v.target.checked;show();push()}}),"Afficher le nom du lieu"),
+    z&&h("fieldset",{className:"rep"},h("legend",{},"Repousse"),
+      h("label",{className:"chk f"},h("input",{type:"checkbox",checked:!e.noRepel,onchange:v=>{e.noRepel=!v.target.checked;push();list()}}),"Afficher la ligne du Repousse"),
+      e.noRepel?null:[F("Texte avant le niveau","rt",h("input",{id:"rt",maxLength:60,value:e.text||"lvl",...live("text")})),
+      h("div",{className:"two"},pick("Icône","repelIcon",[["","Repousse"],["super-repel","Superepousse"],["max-repel","Max Repousse"],["sans","Aucune"]]),F("Position","rp",h("select",{id:"rp",onchange:v=>{e.repelUp=v.target.value=="haut";show();push()}},h("option",{value:"",selected:!e.repelUp},"Sous les Pokémon"),h("option",{value:"haut",selected:e.repelUp},"Au-dessus")))),
+      num("Taille de la ligne (%)","first",{min:20,max:400,step:5,value:e.first||100}),
+      cur.info?.zone?.repel?null:h("p",{className:"mut",style:"margin:0;font-size:12px"},"Visible quand le Repousse est actif dans les réglages de la shasse.")]),
     e.type=="image"&&h("button",{className:"wide f",onclick:()=>pickImage(s=>{e.src=s;push();list()})},"Changer l'image"),
     t&&h("div",{className:"f"},h("label",{htmlFor:"tx"},"Texte"),h("textarea",{id:"tx",rows:3,maxLength:300,value:e.text,...live("text")}),h("div",{className:"vars"},Object.entries(CHIPS).map(([k,l])=>h("button",{title:"{"+k+"}",onclick:()=>ins("{"+k+"}")},l))),h("div",{className:"vars"},h("span",{className:"mut",style:"align-self:center;font-size:12px"},"Formats prêts :"),READY.map(([l,v])=>h("button",{title:v,onclick:()=>ins(v)},l)))),
     t&&/\{(date|mois|nomjour|month|weekday)\}/.test(e.text)&&chk("Date en anglais","dateEn"),

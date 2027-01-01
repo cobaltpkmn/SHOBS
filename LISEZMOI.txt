@@ -45,6 +45,8 @@ Onglet « Consoles ». Associe chaque source à sa console, puis
 verrouille. Si le numéro d'une console change quand tu relances son logiciel de capture,
 SHOBS la redonne à sa source. Lance les captures dans l'ordre UP1, UP2, UP3, UP4.
 Deux consoles inversées : choisis la bonne dans la liste, elles s'échangent.
+« + Ajouter une console » crée sa source dans la scène affichée. Clique sur un nom pour
+renommer la console partout dans OBS. « Supprimer » la retire de la liste ou d'OBS.
 
 GROUPES
 Glisse une shasse pour la déplacer ou la ranger dans un groupe. Prends-la n'importe où,
@@ -59,11 +61,12 @@ de la shasse pour en choisir une autre.
 
 ENCOUNTER SLOTS
 Clique sur le nom d'une shasse, puis ouvre « Encounter Slots ». Choisis le jeu, le lieu et le
-type de rencontre, puis « Utiliser ce lieu ». Pour un lieu à toi : Lieu > « Écrire un nom… »,
-puis ajoute les Pokémon et leurs taux. Les pourcentages tiennent compte
+type de rencontre : les Pokémon et leurs taux se remplissent. Pour un lieu à toi :
+Lieu > « Custom », écris son nom, puis ajoute les Pokémon et leurs taux. Les pourcentages tiennent compte
 du moment, de la saison, des essaims, du Poké Radar, de la radio, de la cartouche GBA, du
-Repousse et des talents Statik, Magnépiège, Regard Vif et Intimidation. Tout reste
-modifiable. « Enregistrer et afficher la zone dans OBS » crée l'encart.
+Repousse et des talents Statik, Magnépiège, Regard Vif et Intimidation. Quand le Repousse
+est actif, son niveau s'affiche dans l'encart (réglable dans Overlay). Tout reste
+modifiable. « Enregistrer et afficher le lieu dans OBS » crée l'encart.
 
 DATE, HEURE ET STATISTIQUES
 Onglet « Overlay » : « Afficher la date et l'heure » en un clic.
@@ -96,6 +99,11 @@ DONNÉES
 Elles sont dans %APPDATA%\SHOBS, hors du dossier du programme : le remplacer n'efface rien.
 Une sauvegarde par jour est gardée dans « sauvegardes ». Pour ouvrir ce dossier : onglet
 « Paramètres » > « Ouvrir le dossier ».
+
+EXPORTER / IMPORTER
+« Paramètres » > « Exporter » crée un fichier .shobs dans Téléchargements : shasses, groupes,
+lieux et images. « Importer » l'ajoute à tes shasses ou remplace tout (une copie est gardée).
+Ensuite, « Overlay » > « Recréer les sources manquantes dans OBS » si besoin.
 
 METTRE À JOUR
 Quand une nouvelle version sort, un bandeau s'affiche dans l'onglet « Shasses ». Clique sur

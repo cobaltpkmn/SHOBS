@@ -1,6 +1,6 @@
 "use strict";
 // Encounter Slots d'une shasse : le lieu, ses Pokémon et leurs taux. Tout reste un brouillon (e.z) jusqu'à « Enregistrer ».
-let R=null;const imp={g:null,l:null,t:0,cond:{},ab:"",lvl:"",rep:false,nom:""};
+let R=null;const imp={g:null,l:null,t:0,cond:{},ab:"",lvl:"",rep:false};
 async function rencontres(){return R??=await(await fetch("/rencontres.json")).json()}
 const nb=n=>String(Math.round(n*100)/100).replace(".",UI=="fr"?",":".");
 const ic=id=>h("img",{className:"ic",src:url(slotSrc(id)||"decor/ombre.png"),alt:""});
@@ -22,42 +22,45 @@ function calcul(t){
 
 function ajouterPoke(e,draw){const d=document.getElementById("dlg");d.replaceChildren(h("div",{className:"bar"},h("h2",{style:"margin:0;flex:1"},"Ajouter un Pokémon"),h("button",{onclick:()=>d.close()},"Fermer")),
   choixSprite("",p=>{d.close();const id=lireSprite(p.src).id;e.z.slots.push({id,pct:0});e.z.mod=1;draw();document.getElementById("pc"+(e.z.slots.length-1))?.select()}));d.showModal()}
-function slotsPanel(e,draw,autres){
-  const F=(l,i,...k)=>h("div",{className:"f"},h("label",{htmlFor:i},l),...k),z=e.z;
-  const choisir=id=>{const k=e.zones.find(y=>y.id==id);e.z=k?structuredClone(k):null;e.zone=k?id:"";draw()};
-  return[F("Zone de cette shasse","zo",h("select",{id:"zo",onchange:v=>v.target.value!="+"&&choisir(v.target.value)},h("option",{value:""},"Aucune"),z&&!z.id?h("option",{value:"+",selected:true},raw(z.name||T("Nouvelle zone"))):null,e.zones.map(y=>h("option",{value:y.id,selected:y.id==z?.id},raw(y.name))))),
-    z?editeur(e,draw,autres(z.id)):null,calculateur(e,draw)]}
+// tableDe : la table du jeu choisie (lieu + type de rencontre)
+const tablesDe=()=>imp.g==null||imp.l==null?[]:R.tables.filter(t=>t[1]==imp.l&&t[0].includes(imp.g));
+// remplit la liste avec les taux du jeu ; « neuf » : on vient de choisir ce lieu
+function remplir(e,neuf){const l=tablesDe(),t=l[imp.t]||l[0];if(!t)return;const slots=calcul(t).l.map(x=>({id:x.id,pct:Math.round(x.pct*100)/100}));
+  if(neuf||!e.z)e.z={id:"",name:LIEU(t[1])};e.z.slots=slots;noterRep(e)}
+// le niveau du Repousse va avec le lieu : l'overlay l'affiche
+function noterRep(e){if(e.z){e.z.repel=imp.rep?Math.min(100,Math.max(0,Math.floor(+imp.lvl||0))):0;e.z.mod=1}}
+function slotsPanel(e,draw,autres){return[lieu(e,draw),e.z?editeur(e,draw,autres(e.z.id)):null]}
 function editeur(e,draw,autres){
   const z=e.z,tot=()=>z.slots.reduce((a,s)=>a+(+s.pct||0),0),Tt=h("span",{}),upd=()=>{const t=tot();Tt.textContent="Total"+(UI=="fr"?" : ":": ")+nb(t)+PC;Tt.className=!z.slots.length||Math.abs(t-100)<.06?"mut":"err"};upd();
-  return h("div",{className:"con",id:"zed"},h("div",{className:"f"},h("label",{htmlFor:"zn"},"Nom affiché"),h("input",{id:"zn",value:z.name,maxLength:80,oninput:v=>{z.name=v.target.value;z.mod=1}})),
+  return h("div",{className:"con",id:"zed"},h("div",{className:"f"},h("label",{htmlFor:"zn"},"Nom affiché"),h("input",{id:"zn",value:z.name,maxLength:80,placeholder:"Nom du lieu",oninput:v=>{z.name=v.target.value;z.mod=1}})),
     z.slots.length?null:h("p",{className:"mut",style:"margin:0 0 8px"},"Ajoute les Pokémon de ce lieu, puis écris leurs taux."),
     z.slots.map((s,i)=>h("div",{className:"sl"},ic(s.id),h("span",{className:"nm"},raw(nomDe(s.id))),h("input",{id:"pc"+i,type:"number",min:0,max:100,step:"any",value:s.pct,"aria-label":"Pourcentage de "+nomDe(s.id),oninput:v=>{s.pct=v.target.value;z.mod=1;upd()}}),"%",
       h("button",{className:"link","aria-label":"Retirer "+nomDe(s.id),onclick:()=>{z.slots.splice(i,1);z.mod=1;draw()}},"✕"))),
     h("div",{className:"bar",style:"margin:8px 0 0"},h("button",{className:z.slots.length?"":"main",onclick:()=>ajouterPoke(e,draw)},"+ Pokémon"),z.slots.length>1?h("button",{onclick:()=>{z.slots.sort((a,b)=>b.pct-a.pct);z.mod=1;draw()}},"Trier"):null,h("span",{className:"sp"}),z.slots.length?Tt:null),
-    autres.length?h("p",{className:"mut",style:"margin:8px 0 0;font-size:12px"},"Aussi utilisée par : "+autres.join(", ")):null,
-    z.id?h("button",{className:"link danger",style:"margin:4px 0 0 -6px",onclick:async v=>{const b=v.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent=T("Confirmer la suppression");return}await api("/api/zone",{op:"delete",zone:{id:z.id}});e.zones=e.zones.filter(y=>y.id!=z.id);e.z=null;e.zone="";draw()}},"Supprimer la zone"):null)}
-function calculateur(e,draw){
+    autres.length?h("p",{className:"mut",style:"margin:8px 0 0;font-size:12px"},"Aussi utilisé par : "+autres.join(", ")):null,
+    z.id?h("button",{className:"link danger",style:"margin:4px 0 0 -6px",onclick:async v=>{const b=v.currentTarget;if(!b.dataset.ok){b.dataset.ok=1;b.textContent=T("Confirmer la suppression");return}await api("/api/zone",{op:"delete",zone:{id:z.id}});e.zones=e.zones.filter(y=>y.id!=z.id);e.z=null;e.zone="";draw()}},"Supprimer ce lieu"):null)}
+function lieu(e,draw){
   if(!R)return h("p",{className:"mut"},"Chargement…");
   const F=(l,i,...k)=>h("div",{className:"f"},h("label",{htmlFor:i},l),...k);
-  const ts=imp.g==null?[]:R.tables.filter(t=>t[0].includes(imp.g)),ls=[...new Set(ts.map(t=>t[1]))].sort((a,b)=>LIEU(a).localeCompare(LIEU(b),UI,{numeric:true}));
-  if(imp.l!="perso"&&!ls.includes(imp.l))imp.l=null;const perso=imp.l=="perso",tl=imp.l==null||perso?[]:ts.filter(t=>t[1]==imp.l),t=tl[imp.t]||tl[0];
-  const lab=t=>[R.methodes[t[3]],t[2]].filter(Boolean).join(" · "),up=(k,v)=>{imp[k]=v;draw()};
+  const ls=imp.g==null?[]:[...new Set(R.tables.filter(t=>t[0].includes(imp.g)).map(t=>t[1]))].sort((a,b)=>LIEU(a).localeCompare(LIEU(b),UI,{numeric:true}));
+  if(!ls.includes(imp.l))imp.l=null;const tl=tablesDe(),t=tl[imp.t]||tl[0],jeux=imp.g!=null;
+  const lab=t=>[R.methodes[t[3]],t[2]].filter(Boolean).join(" · "),up=(k,v)=>{imp[k]=v;remplir(e);noterRep(e);draw()};
   const conds=t?[...new Set(t[4].flatMap(r=>(r[4]||[]).map(c=>c[0])))].sort():[],res=t&&calcul(t);
-  const creer=(name,slots)=>{e.z={id:"",name,slots,mod:1};e.zone="";draw();document.getElementById("zed")?.scrollIntoView({block:"center"})};
-  const pcts=()=>res.l.map(x=>({id:x.id,pct:Math.round(x.pct*100)/100}));
-  return h("div",{className:"con"},h("h2",{},"Choisir un lieu"),
-    F("Jeu","gj",h("select",{id:"gj",onchange:v=>{Object.assign(imp,{g:v.target.value===""?null:+v.target.value,l:null,t:0,cond:{}});try{localStorage.setItem("jeu",v.target.value)}catch{}draw()}},h("option",{value:""},"Choisir…"),[1,2,3,4,5,6,7,8].map(n=>h("optgroup",{label:GEN[n]},R.games.map((g,i)=>g[1]==n?h("option",{value:i,selected:i==imp.g},g[0]):null))))),
-    F("Lieu","lj",h("select",{id:"lj",onchange:v=>{const x=v.target.value;imp.l=x===""?null:x=="perso"?x:+x;imp.t=0;draw();if(x=="perso")document.getElementById("ln")?.focus()}},h("option",{value:""},"Choisir…"),h("option",{value:"perso",selected:perso},"✎ Écrire un nom…"),ls.map(l=>h("option",{value:l,selected:l==imp.l},raw(LIEU(l)))))),
-    perso?h("form",{className:"f",onsubmit:v=>{v.preventDefault();const n=imp.nom.trim();if(!n)return;imp.nom="";imp.l=null;creer(n,[])}},h("label",{htmlFor:"ln"},"Nom du lieu"),h("div",{className:"gf"},h("input",{id:"ln",maxLength:80,required:true,value:imp.nom,oninput:v=>imp.nom=v.target.value}),h("button",{className:"main"},"Créer"))):null,
+  const choisir=v=>{const k=v.startsWith("z:")&&e.zones.find(y=>y.id==v.slice(2));imp.t=0;imp.l=/^\d+$/.test(v)?+v:null;
+    if(imp.l!=null)remplir(e,1);else if(v=="perso")e.z={id:"",name:"",slots:[],mod:1};else e.z=k?structuredClone(k):null;if(k||!e.z){imp.rep=!!k?.repel;imp.lvl=k?.repel||""}else noterRep(e);
+    draw();if(v=="perso")document.getElementById("zn")?.focus()};
+  return h("div",{},h("div",{className:"two"},
+      F("Jeu","gj",h("select",{id:"gj",onchange:v=>{Object.assign(imp,{g:v.target.value===""?null:+v.target.value,l:null,t:0,cond:{}});try{localStorage.setItem("jeu",v.target.value)}catch{}draw()}},h("option",{value:""},"Choisir…"),[1,2,3,4,5,6,7,8].map(n=>h("optgroup",{label:GEN[n]},R.games.map((g,i)=>g[1]==n?h("option",{value:i,selected:i==imp.g},g[0]):null))))),
+      F("Lieu","lj",h("select",{id:"lj",onchange:v=>choisir(v.target.value)},h("option",{value:""},"Aucun"),h("option",{value:"perso",selected:!t&&!!e.z&&!e.z.id},"✎ Custom"),
+        e.zones.length?h("optgroup",{label:"Mes lieux"},e.zones.map(y=>h("option",{value:"z:"+y.id,selected:!t&&y.id==e.z?.id},raw(y.name)))):null,
+        jeux?h("optgroup",{label:R.games[imp.g][0]},ls.map(l=>h("option",{value:l,selected:l===imp.l},raw(LIEU(l))))):null))),
     t&&F("Type de rencontre","tj",h("select",{id:"tj",onchange:v=>up("t",+v.target.value)},tl.map((y,i)=>h("option",{value:i,selected:y==t},lab(y))))),
     conds.length?h("div",{className:"two"},conds.map(k=>{const[n,v]=R.conditions[k],used=new Set([0,...t[4].flatMap(r=>(r[4]||[]).filter(c=>c[0]==k).flatMap(c=>c[1]))]);
-      return F(n,"c"+k,h("select",{id:"c"+k,onchange:v=>{imp.cond[k]=+v.target.value;draw()}},v.map((x,i)=>used.has(i)?h("option",{value:i,selected:i==(imp.cond[k]||0)},x):null)))})):null,
-    t&&h("div",{className:"two"},talents()?F("Talent du 1er Pokémon","ab",h("select",{id:"ab",onchange:v=>up("ab",v.target.value)},[["","Aucun effet"],["statik","Statik"],["magnet","Magnépiège"],["regard","Regard Vif / Intimidation"]].map(([v,l])=>h("option",{value:v,selected:v==imp.ab},l)))):null,
-      F("Son niveau","lv",h("input",{id:"lv",type:"number",min:1,max:100,value:imp.lvl,placeholder:"1 à 100",onchange:v=>up("lvl",v.target.value)}))),
-    t&&h("label",{className:"chk f"},h("input",{type:"checkbox",checked:imp.rep,onchange:v=>up("rep",v.target.checked)}),"Repousse actif"),
-    t&&imp.rep&&!+imp.lvl?h("p",{className:"err",style:"margin:0 0 8px"},"Indique le niveau du premier Pokémon pour calculer l'effet du Repousse."):null,
-    res?res.l.length?h("div",{className:"pv"},res.l.map(x=>h("span",{title:nomDe(x.id)+", niveau "+(x.lo==x.hi?x.lo:x.lo+" à "+x.hi)},ic(x.id),nb(x.pct)+PC))):h("p",{className:"err"},"Aucun Pokémon n'apparaît avec ces réglages."):null,
+      return F(n,"c"+k,h("select",{id:"c"+k,onchange:v=>{imp.cond[k]=+v.target.value;remplir(e);draw()}},v.map((x,i)=>used.has(i)?h("option",{value:i,selected:i==(imp.cond[k]||0)},x):null)))})):null,
+    (t||e.z)&&h("div",{className:"two"},t&&talents()?F("Talent du 1er Pokémon","ab",h("select",{id:"ab",onchange:v=>up("ab",v.target.value)},[["","Aucun effet"],["statik","Statik"],["magnet","Magnépiège"],["regard","Regard Vif / Intimidation"]].map(([v,l])=>h("option",{value:v,selected:v==imp.ab},l)))):null,
+      F(t?"Son niveau":"Niveau du 1er Pokémon","lv",h("input",{id:"lv",type:"number",min:1,max:100,value:imp.lvl,placeholder:"1 à 100",onchange:v=>up("lvl",v.target.value)}))),
+    (t||e.z)&&h("label",{className:"chk f"},h("input",{type:"checkbox",checked:imp.rep,onchange:v=>up("rep",v.target.checked)}),"Repousse actif"),
+    (t||e.z)&&imp.rep&&!+imp.lvl?h("p",{className:"err",style:"margin:0 0 8px"},"Indique le niveau du premier Pokémon pour le Repousse."):null,
+    res&&!res.l.length?h("p",{className:"err",style:"margin:0 0 8px"},"Aucun Pokémon n'apparaît avec ces réglages."):null,
     res&&res.l.length&&res.garde<.999?h("p",{className:"mut",style:"margin:0 0 8px"},`Rythme conservé : ${nb(res.garde*100)}${PC} des rencontres habituelles.`):null,
-    res&&res.base&&res.base!=100?h("p",{className:"err",style:"margin:0 0 8px"},"Cette combinaison n'est pas complète dans les données : vérifie les pourcentages."):null,
-    res&&res.l.length?h("button",{className:"main wide",onclick:()=>creer(LIEU(t[1]),pcts())},"Utiliser ce lieu"):null,
-    res&&res.l.length&&e.z?h("button",{className:"wide",style:"margin-top:6px",onclick:()=>{e.z.slots=pcts();e.z.mod=1;draw();document.getElementById("zed")?.scrollIntoView({block:"center"})}},"Mettre à jour seulement les taux"):null)}
+    res&&res.base&&res.base!=100?h("p",{className:"err",style:"margin:0 0 8px"},"Cette combinaison n'est pas complète dans les données : vérifie les pourcentages."):null)}

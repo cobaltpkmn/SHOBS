@@ -200,7 +200,7 @@ async function edit(x,g=""){
   ed.count0=ed.count;ed.readFile=false;ed.pick=null;ed.over=true;ed.like=x?"":(S?.hunts.findLast(y=>y.elements?.length)?.id||"");await catalogue().catch(()=>{});
   try{srcs=await api("/api/sources");ed.err=""}catch(e){ed.err="Les sources ne se chargent pas : "+e.message}
   try{const D=await api("/api/zones");ed.zones=D.zones}catch{ed.zones=[]}const zz=ed.zones.find(y=>y.id==ed.zone);ed.z=zz?structuredClone(zz):null;
-  if(!R&&SEC.slots)await rencontres().catch(()=>{});if(!x)Object.assign(SEC,{infos:1,consoles:1});jeuDe(ed);
+  if(!R&&SEC.slots)await rencontres().catch(()=>{});Object.assign(imp,{l:null,t:0,cond:{},ab:"",lvl:ed.z?.repel||"",rep:!!ed.z?.repel});if(!x)Object.assign(SEC,{infos:1,consoles:1});jeuDe(ed);
   view="edit";drawEdit();scrollTo(0,0);palette(ed,spriteOf(ed))}
 const back=()=>{view="list";sig="";tick()};
 function sel(val,groups,on,id,empty){
@@ -214,7 +214,7 @@ let SEC={infos:1,compteur:0,slots:0,consoles:1};try{Object.assign(SEC,JSON.parse
 function jeuDe(e){if(!R)return;const k=R.games.findIndex(y=>y[0]==S.groups.find(y=>y.id==e.group)?.game);if(k>=0&&k!=imp.g)Object.assign(imp,{g:k,l:null,t:0,cond:{}});else if(imp.g==null)try{const v=localStorage.getItem("jeu");if(v)imp.g=+v}catch{}}
 async function montrerZone(){const id=ed.id;if(!await save(false,true))return;const say=t=>{const p=document.getElementById("er");p.textContent=T(t);p.scrollIntoView({block:"center"})};
   try{const o=await api("/api/overlay?tout"),x=o.hunts.find(y=>y.id==id);let z=x.elements.find(y=>y.type=="zone");
-    if(!z){z={id:uid(),slot:uid(),type:"zone",x:Math.round(o.w*.2),y:Math.round(o.h*.95),scale:2,opacity:1,font:"Arial",bold:true,size:30,color:"#ffffff",lineCol:"#1d1f26",bg:"#10131a",bgOp:.5,pad:18,cols:2,pack:"icones-7"};await api("/api/elements",{id,elements:[...x.elements,z],keep:x.keep||!x.elements.length})}
+    if(!z){z={id:uid(),slot:uid(),type:"zone",x:Math.round(o.w*.2),y:Math.round(o.h*.95),scale:2,opacity:1,font:"Arial",bold:true,size:30,color:"#ffffff",lineCol:"#1d1f26",text:"lvl",bg:"#10131a",bgOp:0,pad:18,cols:2,pack:"icones-7"};await api("/api/elements",{id,elements:[...x.elements,z],keep:x.keep||!x.elements.length})}
     const r=await api("/api/obs-overlay",{id,slot:z.slot});say(r.message);document.getElementById("er").className="mut"}catch(x){say(x.message)}}
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");
 function drawEdit(){
@@ -247,7 +247,7 @@ function drawEdit(){
         [...Object.keys(METHODS),"Personnalisé"].map(m=>h("option",{value:m,selected:m==e.method||(custom&&m=="Personnalisé")},m+(METHODS[m]?` (${METHODS[m]} s)`:"")))))),
     custom?f("Pause après une rencontre (secondes)","pa",inp("pa","pause",{type:"number",min:0,max:600,step:.5})):null,
     slotsPanel(e,drawEdit,id=>id?S.hunts.filter(y=>y.zone==id&&y.id!=e.id).map(y=>y.name):[]),
-    e.id&&e.z?h("button",{className:"wide",style:"margin-bottom:12px",onclick:montrerZone},"Enregistrer et afficher la zone dans OBS"):null),
+    e.id&&e.z?h("button",{className:"wide",style:"margin-bottom:12px",onclick:montrerZone},"Enregistrer et afficher le lieu dans OBS"):null),
     sec("consoles","Consoles",e.consoles.map(c=>c.source).filter(Boolean).join(", "),
     e.consoles.length>1?h("p",{className:"mut",style:"margin:0 0 8px"},"Toutes ces consoles comptent ensemble. Pour un compteur séparé, crée une autre shasse."):null,
     ...e.consoles.map((c,i)=>h("div",{className:"con"},
@@ -275,6 +275,7 @@ async function save(run,stay){
   await ed.wait;const e=ed,cur=S?.hunts.find(x=>x.id==e.id);
   // si le compteur n'a pas été touché ici, on garde la valeur en direct
   const count=cur&&+e.count==e.count0?cur.count:Math.floor(+e.count)||0;
+  const cle=z=>JSON.stringify([z.name.trim(),z.slots.map(s=>[s.id,+s.pct||0]),z.repel||0]),pareil=e.z&&!e.z.id&&e.zones.find(y=>cle(y)==cle(e.z));if(pareil)e.z=structuredClone(pareil); // même lieu déjà enregistré
   try{if(e.z&&(e.z.mod||!e.z.id)){const{mod,...z}=e.z;z.slots=z.slots.map(s=>({id:s.id,pct:+s.pct||0}));e.z.id=(await api("/api/zone",{op:"save",zone:z})).id;e.z.mod=0;const k=e.zones.findIndex(y=>y.id==e.z.id);k<0?e.zones.push(structuredClone(e.z)):e.zones[k]=structuredClone(e.z)}
     e.zone=e.z?.id||"";const r=await api("/api/hunt",{hunt:{id:e.id,name:e.name,color:e.color,count,step:Math.floor(+e.step)||0,method:e.method,pause:+e.pause||0,text:e.text,file:e.file,group:e.group||"",zone:e.zone||"",odds:Math.floor(e.odds||0),
       consoles:e.consoles.filter(c=>c.source||c.img).map(({warn,...c})=>c)},readFile:e.readFile,

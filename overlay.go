@@ -65,6 +65,9 @@ type Element struct {
 	Cols    float64 `json:"cols,omitempty"`  // zone : colonnes
 	Pack    string  `json:"pack,omitempty"`  // zone : style des images
 	NoTitle bool    `json:"noTitle,omitempty"`
+	NoRepel bool    `json:"noRepel,omitempty"`   // zone : sans la ligne du Repousse
+	RepelUp bool    `json:"repelUp,omitempty"`   // ligne au-dessus des Pokémon
+	RepelIc string  `json:"repelIcon,omitempty"` // repel, super-repel, max-repel, sans
 }
 
 var (
@@ -207,7 +210,7 @@ func checkElements(es []Element) error {
 				return fmt.Errorf("image inconnue : %s", e.Src)
 			}
 		case "texte", "zone":
-			if len([]rune(e.Text)) > 300 || len(e.Font) > 100 || len(e.DateFmt) > 60 || len(e.TimeFmt) > 60 || len(e.Preset) > 20 || len(e.Pack) > 60 {
+			if len([]rune(e.Text)) > 300 || len(e.Font) > 100 || len(e.DateFmt) > 60 || len(e.TimeFmt) > 60 || len(e.Preset) > 20 || len(e.Pack) > 60 || len(e.RepelIc) > 20 {
 				return errors.New("texte trop long")
 			}
 		default:
